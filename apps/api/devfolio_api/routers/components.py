@@ -1,7 +1,7 @@
 """Community components: browse, create, version, fork, star, import."""
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import aliased, selectinload
 
@@ -11,13 +11,17 @@ from ..schemas import (
     ComponentDetail,
     ComponentIn,
     ComponentPage,
+    ComponentPreviewIn,
     ComponentVersionIn,
     ComponentVersionOut,
     ForkIn,
     InferPropsIn,
+    PreviewOut,
     ShadcnImportIn,
 )
 from ..services import catalog
+from ..services.codegen import CodegenError
+from ..services.preview import component_preview
 from ..services.props_infer import infer_props
 from ..services.shadcn_import import ShadcnImportError, registry_item_to_component
 
@@ -115,6 +119,16 @@ def infer(data: InferPropsIn):
     return infer_props(data.source, data.framework)
 
 
+@router.post("/preview", response_model=PreviewOut)
+def preview_unsaved(data: ComponentPreviewIn, user: CurrentUser):
+    """Runnable project for code that isn't saved yet. Signed-in only, to keep it from being an open code relay."""
+    try:
+        return component_preview(data.framework, data.implementation.model_dump(), data.props,
+                                 data.tokens.model_dump(exclude_none=True))
+    except (CodegenError, ValueError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
 @router.post("/import/shadcn", response_model=ComponentDetail, status_code=201)
 def import_shadcn(data: ShadcnImportIn, user: CurrentUser, db: DB):
     try:
@@ -148,6 +162,20 @@ def get_version(slug: str, version: str, db: DB, viewer: OptionalUser):
     if ver is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Version not found")
     return ver
+
+
+@router.get("/{slug}/preview", response_model=PreviewOut)
+def preview(slug: str, db: DB, viewer: OptionalUser, response: Response, version: str | None = None,
+            framework: Literal["react", "vue"] = "react"):
+    comp = catalog.get_component(db, slug, viewer)
+    ver = next((v for v in comp.versions if v.version == version), None) if version else catalog.latest_version(comp)
+    if ver is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Version not found")
+    if framework not in ver.implementations:
+        raise HTTPException(422, f"this component has no {framework} implementation")
+    # Versions never change, so a pinned version can be cached for a long time.
+    response.headers["Cache-Control"] = "public, max-age=31536000, immutable" if version else "public, max-age=60"
+    return component_preview(framework, ver.implementations[framework], ver.preview_props, name=comp.name, slug=comp.slug)
 
 
 @router.post("/{slug}/versions", response_model=ComponentDetail, status_code=201)

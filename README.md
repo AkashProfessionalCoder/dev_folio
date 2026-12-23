@@ -1,185 +1,78 @@
-# DevFolio Forge
+# Devfolio
 
-A developer portfolio generator where you choose professional templates, fill details through dynamic forms, preview instantly, and export the entire portfolio as a standalone React + Vite + Tailwind project.
+**Build a portfolio you actually own.** Devfolio is a free, open source portfolio builder: fill in one profile,
+pick a template made of community components, preview it live, and publish a real React, Next.js or Vue site
+to your own GitHub repository, where it deploys to GitHub Pages for free.
 
-## Live Demo
+- **No rent, no lock-in.** The output is a normal project you can edit by hand or host anywhere.
+- **Every publish is a release.** Numbered, permanent, downloadable in any framework, and easy to roll back.
+- **Community components.** Share, fork and version sections; weekly and monthly leaderboards rank them by
+  how many real portfolios ship them.
+- **No AI required.** Paste a component and Devfolio reads its settings from the code; shadcn registry items
+  import as they are.
 
-https://dev-folio-sepia.vercel.app/
+> This branch contains **Devfolio v2** (`apps/`, `packages/`). The original v1 app (DevFolio Forge, in
+> `client/` and `server/`, live at https://dev-folio-sepia.vercel.app/) still works and is described in
+> [docs/v1.md](docs/v1.md) and [docs/v1-readme.md](docs/v1-readme.md).
 
-**Core Philosophy:**
-- Template controls design
-- User controls content
-- Schema controls editor
-- JSON + Template = Complete Website
-- You own the exported source code forever
+## How it works
 
-## Tech Stack
+```mermaid
+flowchart LR
+  P[Your profile<br/>JSON Resume] --> R[Resolver]
+  T[Template<br/>components + tokens] --> R
+  O[Your edits<br/>order, text, colors] --> R
+  R --> M[Manifest]
+  M --> G[Code generator]
+  G --> Z[ZIP download]
+  G --> V[Live preview]
+  G --> H[Commit to your GitHub repo] --> A[Actions → GitHub Pages]
+```
 
-### Frontend
-- React 18 + Vite
-- Tailwind CSS
-- React Router
-- Zustand (state management)
-- React Hook Form + Zod
-- Axios
+## Quick start
 
-### Backend
-- Node.js + Express
-- MongoDB + Mongoose
-- JWT Authentication
-- REST API
-
-### Export
-- Archiver (ZIP generation)
-- Generates standalone React + Vite + Tailwind projects
-
-## Getting Started
-
-### Prerequisites
-- Node.js >= 18
-- MongoDB running locally or a MongoDB Atlas URI
-
-### Installation
+Requirements: Python 3.12+, Node 22+, PostgreSQL 16 (or Docker).
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/devfolio-forge.git
-cd devfolio-forge
-
-# Install all dependencies
-npm run install:all
-
-# Set up environment variables
-cp server/.env.example server/.env
-# Edit server/.env with your MongoDB URI and JWT secret
-
-# Seed default templates
-npm run seed:templates
-
-# Start development servers
-npm run dev
+git clone https://github.com/AkashProfessionalCoder/dev_folio && cd dev_folio
+make setup              # Python venv + npm install; creates apps/api/.env
+make db                 # PostgreSQL in Docker (or set DATABASE_URL to your own)
+make migrate seed       # tables, official components and templates, demo account
+make api                # http://localhost:8000  (API docs at /api/docs)
+make web                # http://localhost:5173  (sign in: demo@example.com / demo-password-123)
 ```
 
-This starts:
-- Frontend at `http://localhost:5173`
-- Backend at `http://localhost:5000`
+`make help` lists every command. `make test`, `make check` and `make exports` are the checks CI runs.
 
-## Project Structure
+## What's inside
 
-```
-devfolio-forge/
-├── client/                    # React + Vite frontend
-│   └── src/
-│       ├── components/
-│       │   ├── common/        # Navbar, Spinner, ProtectedRoute
-│       │   └── editor/        # SchemaForm, TemplatePreview, SetupModal
-│       ├── pages/             # Login, Register, Dashboard, Editor, Profile
-│       ├── store/             # Zustand stores (auth, portfolio)
-│       ├── services/          # Axios API client
-│       └── templates/         # 5 portfolio templates with components
-├── server/                    # Express backend
-│   ├── src/
-│   │   ├── controllers/       # Auth, Template, Portfolio, Export
-│   │   ├── models/            # User, Template, Portfolio (Mongoose)
-│   │   ├── routes/            # API route definitions
-│   │   ├── middleware/        # JWT authentication
-│   │   └── services/          # Export ZIP generation
-│   └── scripts/               # Database seeding
-└── generated/                 # Temporary export files
-```
+| Path | Contents |
+| --- | --- |
+| `apps/api` | FastAPI + SQLAlchemy + PostgreSQL. Catalog, portfolios, releases, code generation, GitHub publishing, leaderboards. |
+| `apps/web` | React + TypeScript builder with a live, in-browser preview of the exact exported code. |
+| `packages/` | Official components (React and Vue) and templates as files. |
+| `docs/` | Architecture, component and template formats, design guide, publishing, API, glossary, roadmap. |
 
-## Default Templates
+Official templates: **Aurora** (dark, animated), **Paper** (light, editorial) and **Sunset** (warm, bold), built
+from eight components: Aurora Hero, Glass Nav, About Split, Project Grid, Experience Timeline, Skills Marquee,
+Contact CTA and Footer Minimal.
 
-| Template | Theme | Sections |
-|----------|-------|----------|
-| **Minimal Engineer** | Clean, simple, professional | Hero, About, Skills, Experience, Projects, Education, Blogs, Contact |
-| **Modern Dark Developer** | Dark, gradient, SaaS style | Hero, Tech Stack, Experience, Projects, Open Source, Achievements, Social Links, Contact |
-| **Creative Developer** | Portfolio showcase, large typography | Hero, About, Featured Work, Skills, Testimonials, Experience, Contact |
-| **Senior Engineer Resume** | Professional resume style | Hero, Summary, Career Timeline, Technical Skills, Major Projects, Certifications, Contact |
-| **Founder Portfolio** | Personal brand | Hero, Story, Products Built, Case Studies, Blogs, Testimonials, Contact |
+## Documentation
 
-## How It Works
-
-### Schema-Driven Editor
-
-Every template defines a `schema` that describes its sections and fields. The editor dynamically generates forms from this schema — no manual form creation needed.
-
-```json
-{
-  "sections": [
-    {
-      "id": "hero",
-      "label": "Hero",
-      "fields": [
-        { "key": "name", "type": "text", "label": "Full Name", "required": true },
-        { "key": "role", "type": "text", "label": "Role" }
-      ]
-    }
-  ]
-}
-```
-
-Supported field types: `text`, `textarea`, `url`, `image`, `array`, `objectList`
-
-### Export Flow
-
-1. Click **Export Code**
-2. Backend generates a standalone React + Vite + Tailwind project
-3. Injects your portfolio data as `src/data/portfolio.json`
-4. Downloads as a ZIP file
-5. Extract, run `npm install && npm run dev` — your portfolio works
-
-## API Endpoints
-
-### Auth
-- `POST /api/auth/register` — Create account
-- `POST /api/auth/login` — Sign in
-- `GET /api/auth/me` — Get current user
-- `PATCH /api/auth/me` — Update profile
-
-### Templates
-- `GET /api/templates` — List all templates
-- `GET /api/templates/:id` — Get template details
-
-### Portfolios
-- `POST /api/portfolios` — Create portfolio
-- `GET /api/portfolios` — List user's portfolios
-- `GET /api/portfolios/:id` — Get portfolio
-- `PATCH /api/portfolios/:id` — Update portfolio
-- `DELETE /api/portfolios/:id` — Delete portfolio
-- `GET /api/portfolios/:id/export` — Export as ZIP
-
-## Features
-
-- Register / Login with JWT authentication
-- Browse 5 professional portfolio templates
-- Create portfolios from templates
-- Upload JSON or fill forms manually
-- Split-screen editor with live preview
-- Auto-save every 5 seconds
-- Unsaved changes warning on browser close
-- Export complete React + Vite + Tailwind source code
-- Dark theme UI inspired by Vercel / Linear
-
-## Scripts
-
-```bash
-npm run dev              # Start both frontend and backend
-npm run dev:client       # Start frontend only
-npm run dev:server       # Start backend only
-npm run build            # Build frontend for production
-npm run seed:templates   # Seed default templates into MongoDB
-npm run install:all      # Install dependencies for all packages
-```
-
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+| Read this | To |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Get the shared context: repo map, commands, invariants, conventions (people and AI agents) |
+| [docs/vision.md](docs/vision.md) | Understand the problem and the plan |
+| [docs/architecture.md](docs/architecture.md) | See the data model, manifest, code generation and security model |
+| [docs/components.md](docs/components.md) | Build or share a component |
+| [docs/templates.md](docs/templates.md) | Make a template or style variation |
+| [docs/design.md](docs/design.md) | Follow the visual and motion rules |
+| [docs/publishing.md](docs/publishing.md) | Set up GitHub Pages publishing |
+| [docs/api.md](docs/api.md) | Use the API |
+| [docs/glossary.md](docs/glossary.md) | Learn the terms |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | See what's done and what's next |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contribute |
 
 ## License
 
-MIT
+MIT. Components shared on Devfolio are MIT licensed too, and every exported site lists them in `CREDITS.md`.

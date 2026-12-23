@@ -1,0 +1,113 @@
+/** Edits the profile (JSON Resume). Every template reads from it. */
+import { useState } from "react";
+import { ListEditor } from "@/components/PropsForm";
+import { Button, Field, Input, Textarea } from "@/components/ui";
+import type { ResumeProfile } from "@/lib/types";
+
+type Rec = Record<string, unknown>;
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+
+export function ProfilePanel({ value, onChange }: { value: ResumeProfile; onChange: (v: ResumeProfile) => void }) {
+  const basics = value.basics ?? {};
+  const setBasics = (patch: Partial<NonNullable<ResumeProfile["basics"]>>) => onChange({ ...value, basics: { ...basics, ...patch } });
+  const setList = (key: string, items: Rec[]) => onChange({ ...value, [key]: items });
+  const [showImport, setShowImport] = useState(false);
+  const [importText, setImportText] = useState("");
+  const [importError, setImportError] = useState<string | null>(null);
+
+  const text = (label: string, key: keyof NonNullable<ResumeProfile["basics"]>, opts: { area?: boolean; type?: string; hint?: string } = {}) => (
+    <Field label={label} hint={opts.hint}>
+      {(id) => opts.area
+        ? <Textarea id={id} value={str(basics[key])} onChange={(e) => setBasics({ [key]: e.target.value })} />
+        : <Input id={id} type={opts.type ?? "text"} value={str(basics[key])} onChange={(e) => setBasics({ [key]: e.target.value })} />}
+    </Field>
+  );
+
+  const itemField = (items: Rec[], key: string, i: number, field: string, label: string, area = false) => {
+    const set = (v: string) => setList(key, items.map((it, j) => (j === i ? { ...it, [field]: v } : it)));
+    return (
+      <Field label={label} key={field}>
+        {(id) => area ? <Textarea id={id} value={str(items[i][field])} onChange={(e) => set(e.target.value)} style={{ minHeight: 70 }} />
+          : <Input id={id} value={str(items[i][field])} onChange={(e) => set(e.target.value)} />}
+      </Field>
+    );
+  };
+  const listField = (items: Rec[], key: string, i: number, field: string, label: string) => (
+    <Field label={label} hint="Separate with commas" key={field}>
+      {(id) => (
+        <Input id={id} value={Array.isArray(items[i][field]) ? (items[i][field] as string[]).join(", ") : ""}
+          onChange={(e) => setList(key, items.map((it, j) => (j === i ? { ...it, [field]: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) } : it)))} />
+      )}
+    </Field>
+  );
+
+  const work = (value.work ?? []) as Rec[];
+  const projects = (value.projects ?? []) as Rec[];
+  const skills = (value.skills ?? []) as Rec[];
+  const education = (value.education ?? []) as Rec[];
+  const profiles = (basics.profiles ?? []) as Rec[];
+
+  function doImport() {
+    try {
+      const parsed = JSON.parse(importText);
+      if (typeof parsed !== "object" || !parsed || !("basics" in parsed)) throw new Error("A JSON Resume has a \"basics\" object at the top.");
+      onChange(parsed);
+      setShowImport(false);
+      setImportError(null);
+    } catch (e) {
+      setImportError(e instanceof Error ? e.message : "That isn't valid JSON.");
+    }
+  }
+
+  return (
+    <div className="stack">
+      <p className="faint" style={{ margin: 0, fontSize: "0.85rem" }}>
+        This is your profile, shared by all your portfolios. It follows the open <a href="https://jsonresume.org/schema" target="_blank" rel="noreferrer">JSON Resume</a> format.
+      </p>
+      <div className="row">
+        <Button size="sm" onClick={() => setShowImport(!showImport)}>Import a JSON Resume</Button>
+        <a className="btn btn--sm btn--ghost" download="resume.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(value, null, 2))}`}>Download as JSON</a>
+      </div>
+      {showImport && (
+        <div className="stack stack--sm">
+          <Textarea code aria-label="JSON Resume" value={importText} onChange={(e) => setImportText(e.target.value)} placeholder='{"basics": {"name": "..."}}' />
+          {importError && <span className="field__error">{importError}</span>}
+          <Button size="sm" variant="primary" onClick={doImport}>Replace my profile with this</Button>
+        </div>
+      )}
+      <h2 style={{ fontSize: "1rem", margin: "0.5rem 0 0" }}>Basics</h2>
+      {text("Name", "name")}
+      {text("Headline", "label", { hint: "For example: Product engineer" })}
+      {text("Email", "email", { type: "email" })}
+      {text("Photo URL", "image", { type: "url" })}
+      {text("About you", "summary", { area: true })}
+      <Field label="City">{(id) => <Input id={id} value={basics.location?.city ?? ""} onChange={(e) => setBasics({ location: { ...basics.location, city: e.target.value } })} />}</Field>
+      <ListEditor label="Profiles and links" items={profiles} newItem={() => ({ network: "", url: "" })}
+        itemLabel={(it) => str(it.network) || "Link"}
+        onChange={(items) => setBasics({ profiles: items })}
+        render={(_, i) => [
+          <Field label="Network" key="n">{(id) => <Input id={id} value={str(profiles[i].network)} placeholder="GitHub" onChange={(e) => setBasics({ profiles: profiles.map((p, j) => (j === i ? { ...p, network: e.target.value } : p)) })} />}</Field>,
+          <Field label="URL" key="u">{(id) => <Input id={id} type="url" value={str(profiles[i].url)} onChange={(e) => setBasics({ profiles: profiles.map((p, j) => (j === i ? { ...p, url: e.target.value } : p)) })} />}</Field>,
+        ]} />
+      <ListEditor label="Experience" items={work} newItem={(): Rec => ({})} itemLabel={(it) => str(it.name) || "Role"} onChange={(items) => setList("work", items)}
+        render={(_, i) => [
+          itemField(work, "work", i, "position", "Role"), itemField(work, "work", i, "name", "Company"),
+          itemField(work, "work", i, "startDate", "Start (YYYY-MM)"), itemField(work, "work", i, "endDate", "End (empty = present)"),
+          itemField(work, "work", i, "summary", "What you did", true), listField(work, "work", i, "highlights", "Highlights"),
+        ]} />
+      <ListEditor label="Projects" items={projects} newItem={(): Rec => ({})} itemLabel={(it) => str(it.name) || "Project"} onChange={(items) => setList("projects", items)}
+        render={(_, i) => [
+          itemField(projects, "projects", i, "name", "Name"), itemField(projects, "projects", i, "description", "Description", true),
+          itemField(projects, "projects", i, "url", "Link"), itemField(projects, "projects", i, "image", "Image URL"),
+          listField(projects, "projects", i, "keywords", "Technologies"),
+        ]} />
+      <ListEditor label="Skills" items={skills} newItem={(): Rec => ({})} itemLabel={(it) => str(it.name) || "Group"} onChange={(items) => setList("skills", items)}
+        render={(_, i) => [itemField(skills, "skills", i, "name", "Group"), listField(skills, "skills", i, "keywords", "Skills")]} />
+      <ListEditor label="Education" items={education} newItem={(): Rec => ({})} itemLabel={(it) => str(it.institution) || "School"} onChange={(items) => setList("education", items)}
+        render={(_, i) => [
+          itemField(education, "education", i, "institution", "School"), itemField(education, "education", i, "area", "Subject"),
+          itemField(education, "education", i, "studyType", "Degree"), itemField(education, "education", i, "endDate", "Finished"),
+        ]} />
+    </div>
+  );
+}

@@ -78,3 +78,9 @@ def test_unhandled_errors_hide_details(client, monkeypatch):
         res = c.get("/api/leaderboard/components")
     assert res.status_code == 500
     assert "hunter2" not in res.text
+
+
+def test_session_endpoint_never_401s(client):
+    assert client.get("/api/auth/session").json() == {"user": None}
+    register(client)
+    assert client.get("/api/auth/session").json()["user"]["username"] == "ada"

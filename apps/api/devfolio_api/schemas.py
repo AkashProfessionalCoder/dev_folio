@@ -58,8 +58,9 @@ class RegisterIn(BaseModel):
 
 
 class LoginIn(BaseModel):
-    email: EmailStr
-    password: str
+    # Plain string: sign-in should never fail on email syntax rules that registration enforced.
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=200)
 
 
 class UserOut(BaseModel):
@@ -456,6 +457,15 @@ class LeaderboardOut(BaseModel):
     period: Literal["week", "month", "all"]
     since: datetime | None
     entries: list[LeaderboardEntry]
+
+
+class ComponentPreviewIn(BaseModel):
+    """Preview code that isn't saved yet (the component editor)."""
+
+    framework: Framework = "react"
+    implementation: Implementation
+    props: dict[str, Any] = Field(default_factory=dict)
+    tokens: Tokens = Field(default_factory=Tokens)
 
 
 PropDef.model_rebuild()

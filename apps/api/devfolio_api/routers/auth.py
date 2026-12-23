@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import or_, select
 
 from ..config import get_settings
-from ..deps import DB, CurrentUser
+from ..deps import DB, CurrentUser, OptionalUser
 from ..models import Profile, User
 from ..ratelimit import auth_limiter
 from ..schemas import LoginIn, RegisterIn, UserOut
@@ -60,6 +60,12 @@ def login(data: LoginIn, response: Response, db: DB):
 @router.post("/logout", status_code=204)
 def logout(response: Response):
     response.delete_cookie(get_settings().session_cookie, path="/")
+
+
+@router.get("/session")
+def session(user: OptionalUser) -> dict:
+    """The signed-in user or null, always 200: lets the web app check sign-in without a 401 in the console."""
+    return {"user": UserOut.model_validate(user).model_dump(mode="json") if user else None}
 
 
 @router.get("/me", response_model=UserOut)

@@ -5,7 +5,7 @@ import zipfile
 import httpx
 import pytest
 
-from tests.conftest import SAMPLE_PROFILE, register, simple_component
+from tests.conftest import SAMPLE_PROFILE, simple_component
 
 
 def make_portfolio(client, template="aurora", target="react-vite", slug="me"):

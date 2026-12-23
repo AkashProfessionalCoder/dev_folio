@@ -10,13 +10,18 @@
 .dfah__sky { position: absolute; inset: -20%; z-index: -2; filter: blur(70px) saturate(1.2); opacity: 0.85; }
 .dfah__blob {
   position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
-  mix-blend-mode: screen; opacity: 0.55;
+  opacity: 0.55;
   animation: dfah-drift calc(22s / max(var(--df-motion, 1), 0.01)) ease-in-out infinite alternate;
 }
 .dfah__blob--a { background: var(--df-color-accent); top: 0; left: 5%; }
 .dfah__blob--b { background: var(--df-color-accent-2); bottom: -5%; right: 0; animation-delay: -7s; }
-.dfah__blob--c { background: color-mix(in srgb, var(--df-color-accent) 50%, var(--df-color-accent-2)); top: 30%; left: 40%;
+.dfah__blob--c { background: color-mix(in srgb, var(--df-color-accent) 55%, transparent); top: 30%; left: 40%;
   width: 30vmax; height: 30vmax; animation-delay: -13s; }
+/* Fade the sky into the page so the hero has no hard bottom edge. */
+.dfah::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 35%; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--df-color-bg));
+}
 .dfah__grain {
   position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.08;
   background-image: radial-gradient(color-mix(in srgb, var(--df-color-text) 60%, transparent) 1px, transparent 1px);
@@ -38,8 +43,10 @@
 .dfah__name { font-size: clamp(2.75rem, 8vw, 6.5rem); font-weight: 800; letter-spacing: -0.04em; margin: 0; }
 .dfah__name span {
   display: inline-block;
-  background: linear-gradient(120deg, var(--df-color-text) 30%, var(--df-color-accent) 60%, var(--df-color-accent-2));
-  background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* A soft highlight sweeps across the name. */
+  background: linear-gradient(110deg, var(--df-color-text) 0%, var(--df-color-text) 38%, var(--df-color-accent) 48%,
+    var(--df-color-accent-2) 55%, var(--df-color-text) 66%, var(--df-color-text) 100%);
+  background-size: 250% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: dfah-shine calc(8s / max(var(--df-motion, 1), 0.01)) linear infinite;
 }
 .dfah__label { font-size: clamp(1.15rem, 2.6vw, 1.6rem); color: var(--df-color-text); opacity: 0.9; margin: 0; }
@@ -72,5 +79,5 @@
   50% { transform: translate(8vmax, -4vmax) scale(1.15); }
   100% { transform: translate(-6vmax, 6vmax) scale(0.95); }
 }
-@keyframes dfah-shine { to { background-position: 200% center; } }
+@keyframes dfah-shine { from { background-position: 100% center; } to { background-position: -150% center; } }
 @keyframes dfah-scroll { 0%, 100% { transform: translateY(0); opacity: 1; } 60% { transform: translateY(0.8rem); opacity: 0; } }

@@ -1,12 +1,16 @@
 """Templates: an ordered list of component versions plus design tokens."""
-from fastapi import APIRouter, HTTPException, Query, status
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
 
 from ..deps import DB, CurrentUser, OptionalUser
 from ..models import Template
-from ..schemas import TemplateIn, TemplateOut, TemplateVersionIn, ForkIn
+from ..schemas import ForkIn, PreviewOut, TemplateIn, TemplateOut, TemplateVersionIn
 from ..services import catalog
+from ..services.codegen import CodegenError
+from ..services.preview import template_preview
 
 router = APIRouter(prefix="/api/templates", tags=["templates"])
 
@@ -24,7 +28,7 @@ def list_templates(db: DB, viewer: OptionalUser, mine: bool = False, limit: int 
     else:
         query = query.where(or_(Template.visibility == "public", Template.author_id == (viewer.id if viewer else None)))
         query = query.where(Template.status != "flagged")
-    query = query.order_by((Template.status == "official").desc(), Template.created_at.desc()).limit(limit)
+    query = query.order_by((Template.status == "official").desc(), Template.created_at.asc(), Template.slug).limit(limit)
     return [_out(db, t) for t in db.scalars(query)]
 
 
@@ -38,6 +42,21 @@ def create(data: TemplateIn, user: CurrentUser, db: DB):
 @router.get("/{slug}", response_model=TemplateOut)
 def get(slug: str, db: DB, viewer: OptionalUser):
     return _out(db, catalog.get_template(db, slug, viewer))
+
+
+@router.get("/{slug}/preview", response_model=PreviewOut)
+def preview(slug: str, db: DB, viewer: OptionalUser, response: Response, version: str | None = None,
+            framework: Literal["react", "vue"] = "react"):
+    """The template filled with a sample profile, for the gallery."""
+    tpl = catalog.get_template(db, slug, viewer)
+    tv = catalog.template_version(db, tpl, version)
+    try:
+        out = template_preview({"slug": tpl.slug, "version": tv.version, "sections": tv.sections, "tokens": tv.tokens},
+                               lambda s, v: catalog.load_version_dict(db, s, v), framework)
+    except (CodegenError, ValueError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return out
 
 
 @router.post("/{slug}/versions", response_model=TemplateOut, status_code=201)

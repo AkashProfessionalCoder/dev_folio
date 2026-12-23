@@ -1,6 +1,6 @@
 """Password hashing, session tokens and encryption of third-party tokens."""
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from argon2 import PasswordHasher
@@ -26,7 +26,7 @@ def verify_password(password_hash: str, password: str) -> bool:
 
 def create_session_token(user_id: uuid.UUID) -> str:
     settings = get_settings()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     payload = {
         "sub": str(user_id),
         "iat": now,

@@ -19,7 +19,7 @@ def _slugify(value: str) -> str:
 def _common_prefix(paths: list[str]) -> str:
     split = [p.split("/")[:-1] for p in paths]
     prefix: list[str] = []
-    for parts in zip(*split):
+    for parts in zip(*split, strict=False):
         if all(p == parts[0] for p in parts):
             prefix.append(parts[0])
         else:

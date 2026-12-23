@@ -13,7 +13,7 @@ Prop resolution order, per prop:
 """
 from collections.abc import Callable
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 MANIFEST_SCHEMA = "devfolio/manifest@1"
@@ -191,7 +191,7 @@ def build_manifest(
     return {
         "schema": MANIFEST_SCHEMA,
         "generator": "devfolio",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "target": target,
         "portfolio": {"name": portfolio["name"], "slug": portfolio["slug"], "owner": portfolio.get("owner", "")},
         "template": {"slug": template["slug"], "version": template["version"]},

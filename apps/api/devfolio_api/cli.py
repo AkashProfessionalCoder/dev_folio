@@ -120,7 +120,7 @@ def seed(demo: bool = False) -> None:
 def _demo(db) -> None:
     if db.scalar(select(User).where(User.username == "demo")):
         return
-    user = User(email="demo@devfolio.local", username="demo", display_name="Ada Lovelace",
+    user = User(email="demo@example.com", username="demo", display_name="Ada Lovelace",
                 password_hash=hash_password("demo-password-123"))
     db.add(user)
     sample = json.loads((packages_dir() / "sample-profile.json").read_text())
@@ -129,7 +129,7 @@ def _demo(db) -> None:
     tpl = db.scalar(select(catalog.Template).where(catalog.Template.slug == "aurora"))
     db.add(Portfolio(user_id=user.id, name="My portfolio", slug="me", template_version=catalog.template_latest(tpl),
                      target="react-vite", overrides={}))
-    print("  + demo account: demo@devfolio.local / demo-password-123")
+    print("  + demo account: demo@example.com / demo-password-123")
 
 
 def make_admin(email: str) -> None:

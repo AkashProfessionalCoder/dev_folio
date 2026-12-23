@@ -10,7 +10,7 @@ Score = 3 x uses + 2 x forks + 1 x star, counted inside the period.
 Three grouped queries (uses, stars, forks) keep this to a few index scans, and
 the result is small, so it can be cached at the edge for a few minutes.
 """
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session, aliased
@@ -25,7 +25,7 @@ def period_start(period: str, now: datetime | None = None) -> datetime | None:
     delta = PERIODS[period]
     if delta is None:
         return None
-    return (now or datetime.now(timezone.utc)) - delta
+    return (now or datetime.now(UTC)) - delta
 
 
 def compute(db: Session, period: str = "week", limit: int = 20, now: datetime | None = None) -> tuple[datetime | None, list[dict]]:

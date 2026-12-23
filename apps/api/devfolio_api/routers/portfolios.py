@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 
 from ..config import get_settings
 from ..deps import DB, CurrentUser
-from ..models import ComponentUse, DeployTarget, Portfolio, Release, User
+from ..models import ComponentUse, DeployTarget, Portfolio, Release, TemplateVersion, User
 from ..schemas import (
     DeployTargetIn,
     PortfolioIn,
@@ -30,7 +30,8 @@ router = APIRouter(prefix="/api/portfolios", tags=["portfolios"])
 def _own(db, user: User, portfolio_id: uuid.UUID) -> Portfolio:
     p = db.scalar(
         select(Portfolio)
-        .options(selectinload(Portfolio.template_version), selectinload(Portfolio.deploy_target))
+        .options(selectinload(Portfolio.template_version).selectinload(TemplateVersion.template),
+                 selectinload(Portfolio.deploy_target))
         .where(Portfolio.id == portfolio_id, Portfolio.user_id == user.id)
     )
     if p is None:
@@ -122,7 +123,8 @@ def _release_out(r: Release) -> dict:
 def list_mine(user: CurrentUser, db: DB):
     rows = db.scalars(
         select(Portfolio)
-        .options(selectinload(Portfolio.template_version), selectinload(Portfolio.deploy_target))
+        .options(selectinload(Portfolio.template_version).selectinload(TemplateVersion.template),
+                 selectinload(Portfolio.deploy_target))
         .where(Portfolio.user_id == user.id)
         .order_by(Portfolio.updated_at.desc())
     )

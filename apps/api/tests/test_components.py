@@ -149,3 +149,26 @@ def test_import_shadcn_without_inline_content_is_explained(client, user):
 def test_only_maintainers_change_status(client, user):
     client.post("/api/components", json=simple_component())
     assert client.put("/api/components/hello-card/status?value=official").status_code == 403
+
+
+def test_component_preview_is_a_runnable_project(client):
+    res = client.get("/api/components/aurora-hero/preview")
+    assert res.status_code == 200
+    files = res.json()["files"]
+    assert "src/sections/PreviewComponent/AuroraHero.jsx" not in files  # folder is named after the slug
+    assert "src/sections/AuroraHero/AuroraHero.jsx" in files and "src/main.jsx" in files
+    vue = client.get("/api/components/aurora-hero/preview?framework=vue&version=1.0.0")
+    assert "immutable" in vue.headers["cache-control"] and "src/App.vue" in vue.json()["files"]
+
+
+def test_unsaved_preview_requires_sign_in_and_works(client):
+    body = {"framework": "react", "props": {"name": "Ada"}, "implementation": simple_component()["version"]["implementations"]["react"]}
+    assert client.post("/api/components/preview", json=body).status_code == 401
+    register(client)
+    files = client.post("/api/components/preview", json=body).json()["files"]
+    assert '"name": "Ada"' in files["src/content.json"]
+
+
+def test_template_preview_uses_sample_profile(client):
+    files = client.get("/api/templates/sunset/preview").json()["files"]
+    assert "Ada Lovelace" in files["src/content.json"]
