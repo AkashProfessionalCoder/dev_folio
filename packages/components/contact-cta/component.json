@@ -1,0 +1,21 @@
+{
+  "slug": "contact-cta",
+  "name": "Contact CTA",
+  "description": "A bold closing section with a glowing border, one-click email copy and your profile links.",
+  "kind": "section",
+  "tags": ["contact", "cta", "email"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "title", "type": "string", "label": "Heading", "default": "Let's build something together" },
+    { "name": "text", "type": "text", "label": "Text", "default": "I'm open to new projects and conversations. The fastest way to reach me is email." },
+    { "name": "email", "type": "string", "label": "Email", "bind": "basics.email" },
+    { "name": "links", "type": "list", "label": "Profiles", "bind": "basics.profiles",
+      "fields": [ { "name": "network", "type": "string" }, { "name": "url", "type": "url" } ] }
+  ],
+  "preview_props": { "email": "ada@example.com", "links": [{ "network": "GitHub", "url": "https://github.com" }] },
+  "implementations": {
+    "react": { "entry": "ContactCta.jsx", "files": { "ContactCta.jsx": "react/ContactCta.jsx", "ContactCta.css": "shared/ContactCta.css" } },
+    "vue": { "entry": "ContactCta.vue", "files": { "ContactCta.vue": "vue/ContactCta.vue", "ContactCta.css": "shared/ContactCta.css" } }
+  }
+}

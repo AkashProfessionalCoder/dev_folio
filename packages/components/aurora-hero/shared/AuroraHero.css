@@ -1,0 +1,76 @@
+.dfah {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 6rem 1.5rem 4rem;
+}
+.dfah__sky { position: absolute; inset: -20%; z-index: -2; filter: blur(70px) saturate(1.2); opacity: 0.85; }
+.dfah__blob {
+  position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
+  mix-blend-mode: screen; opacity: 0.55;
+  animation: dfah-drift calc(22s / max(var(--df-motion, 1), 0.01)) ease-in-out infinite alternate;
+}
+.dfah__blob--a { background: var(--df-color-accent); top: 0; left: 5%; }
+.dfah__blob--b { background: var(--df-color-accent-2); bottom: -5%; right: 0; animation-delay: -7s; }
+.dfah__blob--c { background: color-mix(in srgb, var(--df-color-accent) 50%, var(--df-color-accent-2)); top: 30%; left: 40%;
+  width: 30vmax; height: 30vmax; animation-delay: -13s; }
+.dfah__grain {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.08;
+  background-image: radial-gradient(color-mix(in srgb, var(--df-color-text) 60%, transparent) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+.dfah__inner { max-width: 62rem; text-align: center; display: grid; justify-items: center; gap: 1.25rem; }
+.dfah__avatar {
+  width: 6rem; height: 6rem; border-radius: 50%; object-fit: cover;
+  border: 2px solid color-mix(in srgb, var(--df-color-text) 25%, transparent);
+  box-shadow: 0 10px 40px -10px var(--df-color-accent);
+}
+.dfah__eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.9rem; border-radius: 999px;
+  font-size: 0.85rem; letter-spacing: 0.02em; color: var(--df-color-muted);
+  background: color-mix(in srgb, var(--df-color-surface) 70%, transparent);
+  border: 1px solid var(--df-color-border); backdrop-filter: blur(8px);
+}
+.dfah__dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgb(52 211 153 / 0.2); }
+.dfah__name { font-size: clamp(2.75rem, 8vw, 6.5rem); font-weight: 800; letter-spacing: -0.04em; margin: 0; }
+.dfah__name span {
+  display: inline-block;
+  background: linear-gradient(120deg, var(--df-color-text) 30%, var(--df-color-accent) 60%, var(--df-color-accent-2));
+  background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: dfah-shine calc(8s / max(var(--df-motion, 1), 0.01)) linear infinite;
+}
+.dfah__label { font-size: clamp(1.15rem, 2.6vw, 1.6rem); color: var(--df-color-text); opacity: 0.9; margin: 0; }
+.dfah__summary { max-width: 40rem; color: var(--df-color-muted); font-size: 1.1rem; margin: 0; }
+.dfah__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 0.5rem; }
+.dfah__btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1.4rem; border-radius: var(--df-radius);
+  font-weight: 600; text-decoration: none; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.dfah__btn--primary { background: var(--df-color-accent); color: #fff; box-shadow: 0 10px 30px -10px var(--df-color-accent); }
+.dfah__btn--primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -12px var(--df-color-accent); }
+.dfah__btn--ghost { border: 1px solid var(--df-color-border); background: color-mix(in srgb, var(--df-color-surface) 60%, transparent); }
+.dfah__btn--ghost:hover { background: var(--df-color-surface); }
+.dfah__scroll {
+  position: absolute; bottom: 1.5rem; left: 50%; translate: -50% 0; width: 1.5rem; height: 2.4rem;
+  border: 2px solid var(--df-color-border); border-radius: 999px;
+}
+.dfah__scroll::after {
+  content: ""; position: absolute; left: 50%; top: 0.4rem; width: 0.25rem; height: 0.5rem; translate: -50% 0;
+  border-radius: 999px; background: var(--df-color-muted); animation: dfah-scroll 1.8s ease-in-out infinite;
+}
+@media (scripting: enabled) {
+  .dfah__reveal { opacity: 0; transform: translateY(18px); filter: blur(6px);
+    transition: opacity 0.9s ease, transform 0.9s cubic-bezier(.2,.7,.2,1), filter 0.9s ease;
+    transition-delay: calc(var(--i, 0) * 110ms); }
+  .dfah--ready .dfah__reveal { opacity: 1; transform: none; filter: none; }
+}
+@keyframes dfah-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(8vmax, -4vmax) scale(1.15); }
+  100% { transform: translate(-6vmax, 6vmax) scale(0.95); }
+}
+@keyframes dfah-shine { to { background-position: 200% center; } }
+@keyframes dfah-scroll { 0%, 100% { transform: translateY(0); opacity: 1; } 60% { transform: translateY(0.8rem); opacity: 0; } }

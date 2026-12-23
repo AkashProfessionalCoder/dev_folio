@@ -7,3 +7,11 @@ generated/
 *.log
 .DS_Store
 coverage/
+
+# v2
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+apps/web/dist/

@@ -1,0 +1,26 @@
+.dfcc { padding: clamp(4rem, 10vw, 8rem) 1.5rem; }
+.dfcc__card {
+  position: relative; max-width: 56rem; margin: 0 auto; padding: clamp(2.5rem, 7vw, 4.5rem) clamp(1.5rem, 6vw, 4rem);
+  text-align: center; border-radius: calc(var(--df-radius) * 2); background: var(--df-color-surface); isolation: isolate; overflow: hidden;
+}
+.dfcc__card::before {
+  content: ""; position: absolute; inset: -50%; z-index: -2;
+  background: conic-gradient(from 0deg, transparent 0 70%, var(--df-color-accent), var(--df-color-accent-2), transparent);
+  animation: dfcc-spin calc(6s / max(var(--df-motion, 1), 0.01)) linear infinite;
+}
+.dfcc__card::after { content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: inherit; background: var(--df-color-surface); }
+.dfcc__title { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -0.03em; }
+.dfcc__text { color: var(--df-color-muted); max-width: 36rem; margin: 0 auto 2rem; font-size: 1.1rem; }
+.dfcc__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+.dfcc__btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1.4rem; border-radius: var(--df-radius);
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease;
+}
+.dfcc__btn--primary { background: var(--df-color-accent); color: #fff; border: 0; }
+.dfcc__btn--primary:hover { transform: translateY(-2px); }
+.dfcc__btn--ghost { background: transparent; color: var(--df-color-text); border: 1px solid var(--df-color-border); }
+.dfcc__btn--ghost:hover { background: color-mix(in srgb, var(--df-color-text) 6%, transparent); }
+.dfcc__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; list-style: none; padding: 0; margin: 2rem 0 0; }
+.dfcc__links a { color: var(--df-color-muted); text-decoration: none; font-weight: 500; }
+.dfcc__links a:hover { color: var(--df-color-text); }
+@keyframes dfcc-spin { to { transform: rotate(1turn); } }

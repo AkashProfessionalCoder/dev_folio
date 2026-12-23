@@ -1,0 +1,29 @@
+{
+  "slug": "project-grid",
+  "name": "Project Grid",
+  "description": "Responsive grid of project cards that tilt toward the cursor with a moving light, plus tags and links.",
+  "kind": "section",
+  "tags": ["projects", "cards", "interactive", "3d"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "title", "type": "string", "label": "Heading", "default": "Selected work" },
+    { "name": "intro", "type": "text", "label": "Intro" },
+    { "name": "projects", "type": "list", "label": "Projects", "bind": "projects",
+      "fields": [
+        { "name": "name", "type": "string" }, { "name": "description", "type": "text" },
+        { "name": "url", "type": "url" }, { "name": "image", "type": "image" },
+        { "name": "keywords", "type": "stringList" } ] }
+  ],
+  "preview_props": {
+    "projects": [
+      { "name": "Orbit", "description": "Realtime satellite tracker in the browser.", "keywords": ["WebGL", "TypeScript"], "url": "https://example.com" },
+      { "name": "Ledger", "description": "Plain-text accounting with a friendly UI.", "keywords": ["Rust", "Tauri"] },
+      { "name": "Pulse", "description": "Tiny, privacy-first analytics.", "keywords": ["Go", "Postgres"] }
+    ]
+  },
+  "implementations": {
+    "react": { "entry": "ProjectGrid.jsx", "files": { "ProjectGrid.jsx": "react/ProjectGrid.jsx", "ProjectGrid.css": "shared/ProjectGrid.css" } },
+    "vue": { "entry": "ProjectGrid.vue", "files": { "ProjectGrid.vue": "vue/ProjectGrid.vue", "ProjectGrid.css": "shared/ProjectGrid.css" } }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "slug": "glass-nav",
+  "name": "Glass Nav",
+  "description": "Sticky, frosted-glass navigation that highlights the section you are reading and folds into a menu on phones.",
+  "kind": "block",
+  "tags": ["navigation", "sticky", "glass"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "name", "type": "string", "label": "Name", "bind": "basics.name", "default": "Portfolio" },
+    { "name": "items", "type": "list", "label": "Menu items",
+      "default": [ { "label": "About", "href": "#about" }, { "label": "Work", "href": "#projects" },
+                   { "label": "Experience", "href": "#experience" }, { "label": "Contact", "href": "#contact" } ],
+      "fields": [ { "name": "label", "type": "string" }, { "name": "href", "type": "url" } ] },
+    { "name": "resumeUrl", "type": "url", "label": "Resume link" }
+  ],
+  "preview_props": { "name": "Ada Lovelace", "resumeUrl": "#" },
+  "implementations": {
+    "react": { "entry": "GlassNav.jsx", "files": { "GlassNav.jsx": "react/GlassNav.jsx", "GlassNav.css": "shared/GlassNav.css" } },
+    "vue": { "entry": "GlassNav.vue", "files": { "GlassNav.vue": "vue/GlassNav.vue", "GlassNav.css": "shared/GlassNav.css" } }
+  }
+}

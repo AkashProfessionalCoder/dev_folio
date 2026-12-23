@@ -1,0 +1,36 @@
+.dfgn {
+  position: fixed; inset: 1rem 1rem auto; z-index: 50; margin: 0 auto; max-width: 64rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.6rem 0.75rem 0.6rem 1.25rem; border-radius: calc(var(--df-radius) + 6px);
+  background: color-mix(in srgb, var(--df-color-surface) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--df-color-border) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  transition: box-shadow 0.3s ease, background 0.3s ease;
+}
+.dfgn--scrolled { box-shadow: 0 12px 40px -18px rgb(0 0 0 / 0.6); background: color-mix(in srgb, var(--df-color-surface) 80%, transparent); }
+.dfgn__brand { font-family: var(--df-font-heading); font-weight: 700; text-decoration: none; letter-spacing: -0.02em; }
+.dfgn__list { display: flex; align-items: center; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+.dfgn__link {
+  display: block; padding: 0.45rem 0.85rem; border-radius: 999px; text-decoration: none; font-size: 0.95rem;
+  color: var(--df-color-muted); transition: color 0.2s ease, background 0.2s ease;
+}
+.dfgn__link:hover, .dfgn__link[aria-current="true"] { color: var(--df-color-text); background: color-mix(in srgb, var(--df-color-text) 8%, transparent); }
+.dfgn__cta { padding: 0.45rem 0.95rem; border-radius: 999px; background: var(--df-color-accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+.dfgn__toggle { display: none; background: none; border: 0; color: inherit; padding: 0.5rem; cursor: pointer; }
+.dfgn__bars, .dfgn__bars::before, .dfgn__bars::after {
+  display: block; width: 1.25rem; height: 2px; background: currentColor; border-radius: 2px; position: relative; transition: transform 0.25s ease;
+}
+.dfgn__bars::before, .dfgn__bars::after { content: ""; position: absolute; left: 0; }
+.dfgn__bars::before { top: -6px; } .dfgn__bars::after { top: 6px; }
+.dfgn--open .dfgn__bars { background: transparent; }
+.dfgn--open .dfgn__bars::before { transform: translateY(6px) rotate(45deg); }
+.dfgn--open .dfgn__bars::after { transform: translateY(-6px) rotate(-45deg); }
+@media (max-width: 720px) {
+  .dfgn__toggle { display: block; }
+  .dfgn__list {
+    position: absolute; top: calc(100% + 0.5rem); left: 0; right: 0; flex-direction: column; align-items: stretch;
+    padding: 0.5rem; border-radius: var(--df-radius); background: var(--df-color-surface); border: 1px solid var(--df-color-border);
+    opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .dfgn--open .dfgn__list { opacity: 1; transform: none; pointer-events: auto; }
+}

@@ -1,0 +1,102 @@
+{
+  "basics": {
+    "name": "Ada Lovelace",
+    "label": "Engineer & technical writer",
+    "email": "ada@example.com",
+    "url": "https://example.com",
+    "summary": "I build analytical engines and write about them so anyone can follow along. Ten years of turning messy problems into calm, fast software.",
+    "location": {
+      "city": "London",
+      "countryCode": "GB"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "ada",
+        "url": "https://github.com/ada"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "ada",
+        "url": "https://www.linkedin.com/in/ada"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Analytical Engines Ltd",
+      "position": "Lead Engineer",
+      "startDate": "2023-01",
+      "summary": "Lead the team building the second-generation engine.",
+      "highlights": [
+        "Cut build times by 60%",
+        "Mentored six engineers"
+      ]
+    },
+    {
+      "name": "Babbage & Co",
+      "position": "Software Engineer",
+      "startDate": "2019-04",
+      "endDate": "2022-12",
+      "summary": "Built the first difference engine interface."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Orbit",
+      "description": "Realtime satellite tracker that runs in the browser.",
+      "keywords": [
+        "WebGL",
+        "TypeScript"
+      ],
+      "url": "https://example.com/orbit"
+    },
+    {
+      "name": "Ledger",
+      "description": "Plain-text accounting with a friendly interface.",
+      "keywords": [
+        "Rust",
+        "Tauri"
+      ]
+    },
+    {
+      "name": "Pulse",
+      "description": "Tiny, privacy-first website analytics.",
+      "keywords": [
+        "Go",
+        "PostgreSQL"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Frontend",
+      "keywords": [
+        "React",
+        "TypeScript",
+        "Vue",
+        "CSS",
+        "Vite"
+      ]
+    },
+    {
+      "name": "Backend",
+      "keywords": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of London",
+      "area": "Mathematics",
+      "studyType": "BSc",
+      "startDate": "2011",
+      "endDate": "2014"
+    }
+  ]
+}
