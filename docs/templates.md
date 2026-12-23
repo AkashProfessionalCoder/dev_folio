@@ -39,6 +39,13 @@ tokens. It holds no code of its own, so anyone can make one by combining compone
 | `tokens.motion` | `full`, `reduced` or `none` → `--df-motion` 1, 0.4 or 0, plus `data-motion` on `<html>`. |
 | `tokens.fonts_href` | One Google Fonts or Bunny Fonts stylesheet URL. |
 
+## Make one in the builder
+
+**Templates → Create a template** opens the composer: add components from the catalog, order them, open a
+section to set its template-level text and its anchor id, choose colors, fonts, corner radius and motion, and
+watch the preview with your own profile. **Remix in the composer** on any template starts from a copy; its
+author sees **New version** instead.
+
 ## Style variations
 
 A style variation is a template with the same sections and different tokens (Aurora and Sunset share most
