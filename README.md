@@ -42,7 +42,21 @@ make api                # http://localhost:8000  (API docs at /api/docs)
 make web                # http://localhost:5173  (sign in: demo@example.com / demo-password-123)
 ```
 
-`make help` lists every command. `make test`, `make check` and `make exports` are the checks CI runs.
+`make help` lists every command. `make test`, `make check`, `make exports` and `make a11y` are the checks CI runs.
+
+## Self-host with Docker
+
+```bash
+export JWT_SECRET=$(python3 -c "import secrets; print(secrets.token_urlsafe(48))")
+export ENCRYPTION_KEY=$(python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
+docker compose --profile full up --build   # open http://localhost:8080
+```
+
+That runs PostgreSQL, the API (migrations and official packages load on start) and the builder behind nginx,
+which serves the app and proxies `/api`, so the browser sees one origin. Put it behind HTTPS and set
+`ENVIRONMENT=production` for secure cookies. `ENCRYPTION_KEY` is needed to save GitHub tokens; keep it, because
+tokens saved with one key can't be read with another. Make an account, then
+`docker compose exec api python -m devfolio_api.cli make-admin you@example.com` to review reports.
 
 ## What's inside
 

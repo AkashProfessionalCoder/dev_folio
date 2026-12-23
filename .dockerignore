@@ -1,0 +1,17 @@
+# Keep build contexts small and never copy local installs or secrets into images.
+.git
+**/node_modules
+**/dist
+**/.next
+**/out
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+exports-out
+client
+server
+api

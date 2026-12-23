@@ -1,6 +1,7 @@
 # Local development and simple self-hosting.
 #   docker compose up -d db            # just PostgreSQL, for `make api`
-#   docker compose --profile full up --build   # PostgreSQL + API (http://localhost:8000)
+#   docker compose --profile full up --build   # everything: open http://localhost:8080
+#     (PostgreSQL, the API on :8000, and the builder on :8080 with /api proxied to the API)
 services:
   db:
     image: postgres:16
@@ -24,9 +25,19 @@ services:
       DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/devfolio
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in your shell or a .env file}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:8080}
       ENVIRONMENT: ${ENVIRONMENT:-development}
+      # Trust X-Forwarded-* from the web container, so URLs and https detection are right behind it.
+      FORWARDED_ALLOW_IPS: "*"
     ports: ["8000:8000"]
+    profiles: ["full"]
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    depends_on: [api]
+    environment:
+      API_UPSTREAM: http://api:8000
+    ports: ["8080:8080"]
     profiles: ["full"]
 
 volumes:
