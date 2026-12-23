@@ -31,6 +31,8 @@ export default function Dashboard() {
       {portfolios.isLoading ? (
         <Spinner />
       ) : portfolios.data?.length ? (
+        <>
+        <h2 className="sr-only">Your portfolios</h2>
         <div className="grid">
           {portfolios.data.map((p) => (
             <Link key={p.id} to={`/portfolios/${p.id}`} className="card card--link card--pad stack stack--sm">
@@ -46,10 +48,11 @@ export default function Dashboard() {
             </Link>
           ))}
         </div>
+        </>
       ) : (
         !creating && (
           <Empty>
-            <h3>No portfolios yet</h3>
+            <h2 style={{ fontSize: "1.1rem" }}>No portfolios yet</h2>
             <p>Pick a template to start. You can change it at any time without losing your content.</p>
             <Button variant="primary" onClick={() => setCreating(true)}>Create my first portfolio</Button>
           </Empty>

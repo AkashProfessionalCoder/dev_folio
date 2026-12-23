@@ -8,7 +8,7 @@ DB_URL    ?= postgresql+psycopg://postgres:postgres@localhost:5432/devfolio
 TEST_DB   ?= postgresql+psycopg://postgres:postgres@localhost:5432/devfolio_test
 
 .DEFAULT_GOAL := help
-.PHONY: help setup db migrate migration seed api web test lint check exports clean
+.PHONY: a11y help setup db migrate migration seed api web test lint check exports clean
 
 help: ## List commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  \033[36m%-11s\033[0m %s\n", $$1, $$2}'
@@ -49,7 +49,10 @@ check: ## Validate packages/, type-check and build the web app
 	cd apps/web && npm test && npm run build
 
 exports: ## Generate every template for every target and run a real npm build on each
-	cd apps/api && ../../$(VPY) scripts/build_exports.py
+	cd apps/api && ../../$(VPY) scripts/build_exports.py --out ../../exports-out
+
+a11y: exports ## Check every exported site with axe-core (WCAG 2.1 AA) at phone and desktop widths
+	cd scripts/a11y && npm install --no-audit --no-fund --loglevel=error && node check.mjs ../../exports-out
 
 clean: ## Remove build output and caches
 	rm -rf apps/web/dist apps/api/.pytest_cache

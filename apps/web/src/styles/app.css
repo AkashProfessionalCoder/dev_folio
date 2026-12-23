@@ -15,9 +15,9 @@
   --border-strong: #343b52;
   --text: #eceef6;
   --text-muted: #9aa1b5;
-  --text-faint: #6b7287;
+  --text-faint: #838a9f; /* 4.5:1 or better on bg, surface and surface-2 */
   --accent: #8b6cff;
-  --accent-strong: #7c5cff;
+  --accent-strong: #7152f3; /* white text on it is 5:1 */
   --accent-soft: rgb(139 108 255 / 0.14);
   --cyan: #22d3ee;
   --green: #34d399;
@@ -62,7 +62,7 @@ code, pre, kbd { font-family: var(--font-mono); font-size: 0.88em; }
 .grow { flex: 1; }
 
 /* ------------------------------------------------------------------ layout */
-.skip-link { position: absolute; left: 1rem; top: -3rem; z-index: 100; padding: 0.5rem 0.9rem; border-radius: var(--radius-sm); background: var(--accent); color: #fff; }
+.skip-link { position: absolute; left: 1rem; top: -3rem; z-index: 100; padding: 0.5rem 0.9rem; border-radius: var(--radius-sm); background: var(--accent-strong); color: #fff; }
 .skip-link:focus { top: 0.75rem; }
 .header {
   position: sticky; top: 0; z-index: 40; height: var(--header-h);

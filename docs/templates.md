@@ -56,7 +56,8 @@ components). Make one by forking a template in the builder or copying the JSON w
 - Contrast: body text on `bg` and `surface` reaches WCAG AA (4.5:1); `muted` reaches at least 4.5:1 on `bg`.
 - The hero comes first after navigation; the contact section comes before the footer.
 - Every section id that navigation links to exists.
-- `make check` passes, and `make exports` builds it for all three targets.
+- `make check` passes, `make exports` builds it for all three targets, and `make a11y` reports no serious issues
+  (check your token colors: text on `bg` and `surface` needs 4.5:1).
 - Add a short description that says who the template suits.
 
 See [design.md](design.md) for palette and type guidance.

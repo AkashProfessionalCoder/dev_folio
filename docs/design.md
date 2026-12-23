@@ -15,7 +15,8 @@ Official.
 4. **Fast by default.** CSS animations over JavaScript, no animation libraries unless the effect needs physics,
    `loading="lazy"` on images, and no layout shift when reveals run.
 5. **Accessible is not optional.** Contrast AA, visible focus rings, real buttons and links, headings in order,
-   content readable without JavaScript.
+   content readable without JavaScript. `make a11y` checks every exported site with axe-core at 390px and
+   1280px, and CI fails on serious or critical issues. The builder itself passes the same audit.
 
 ## Tokens
 

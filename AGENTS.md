@@ -41,6 +41,7 @@ make web            # builder on http://localhost:5173 (proxies /api to :8000)
 make test           # API tests (needs PostgreSQL; uses the devfolio_test database)
 make check          # validate packages/, type-check and build the web app
 make exports        # generate every template for every target and run `npm run build` on each
+make a11y           # exports, then axe-core (WCAG 2.1 AA) on every built site at phone and desktop widths
 ```
 
 Demo sign-in after `make seed`: `demo@example.com` / `demo-password-123`.
@@ -52,7 +53,8 @@ Demo sign-in after `make seed`: `demo@example.com` / `demo-password-123`.
 2. **The manifest is the only input to codegen.** `services/resolver.py` builds it; `services/codegen/*` reads
    nothing else (no database, no network). Preview, ZIP export and GitHub publish all use the same path, so
    what users preview is exactly what ships.
-3. **Exports must build.** Any change to codegen, components or templates must pass `make exports`.
+3. **Exports must build and be accessible.** Any change to codegen, components or templates must pass
+   `make exports` and `make a11y` (no serious or critical axe-core violations). CI runs both.
 4. **No paid AI in any required path.** Prop inference, imports and previews work without AI. Optional AI
    features must be off by default and use the user's own key.
 5. **Never return or log secrets.** GitHub tokens are Fernet-encrypted at rest and never leave the API. Errors

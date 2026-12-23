@@ -10,4 +10,4 @@ Create a Devfolio template: $ARGUMENTS
    ids that the navigation links to, and a full token set (7 colors, heading/body/mono fonts, radius, motion,
    one fonts_href).
 4. Check contrast: text and muted on bg at least 4.5:1; white on accent at least 4.5:1.
-5. `make check` and `make exports`. Report any target that fails to build.
+5. `make check`, `make exports` and `make a11y`. Report any target that fails to build or any accessibility failure.

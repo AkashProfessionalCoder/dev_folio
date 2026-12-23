@@ -118,7 +118,7 @@ export default function ComponentDetail() {
                   <button key={f.path} type="button" className={`btn btn--sm${i === file ? "" : " btn--ghost"}`} onClick={() => setFile(i)}>{f.path}</button>
                 ))}
               </div>
-              <pre style={{ maxHeight: 420, overflow: "auto", background: "var(--bg-raised)", padding: "1rem", borderRadius: "var(--radius)", border: "1px solid var(--border)", fontSize: "0.8rem" }}>
+              <pre tabIndex={0} aria-label="Source code" style={{ maxHeight: 420, overflow: "auto", background: "var(--bg-raised)", padding: "1rem", borderRadius: "var(--radius)", border: "1px solid var(--border)", fontSize: "0.8rem" }}>
                 <code>{impl.files[file]?.content}</code>
               </pre>
             </>

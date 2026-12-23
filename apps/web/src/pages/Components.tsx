@@ -59,7 +59,7 @@ export default function Components() {
         <Spinner />
       ) : list.data?.items.length ? (
         <>
-          <p className="faint" style={{ fontSize: "0.85rem" }}>{list.data.total} components</p>
+          <h2 className="faint" style={{ fontSize: "0.85rem", fontFamily: "inherit", fontWeight: 400, letterSpacing: 0 }}>{list.data.total} components</h2>
           <div className="grid">{list.data.items.map((c) => <ComponentCard key={c.slug} component={c} />)}</div>
           {list.data.total > PAGE && (
             <div className="row" style={{ justifyContent: "center", marginTop: "1.5rem" }}>

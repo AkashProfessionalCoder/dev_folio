@@ -69,4 +69,8 @@ jobs:
         with:
           node-version: 22
       - run: pip install -r apps/api/requirements.txt
-      - run: python apps/api/scripts/build_exports.py
+      - run: python apps/api/scripts/build_exports.py --out exports-out
+      # Every exported site must pass axe-core (WCAG 2.1 AA) at phone and desktop widths.
+      - run: npm ci --no-audit --no-fund
+        working-directory: scripts/a11y
+      - run: node scripts/a11y/check.mjs exports-out

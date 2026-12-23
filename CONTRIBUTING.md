@@ -25,7 +25,7 @@ make web          # terminal 2 → http://localhost:5173, demo@example.com / dem
 ## Before you open a pull request
 
 1. Read [AGENTS.md](AGENTS.md): the invariants there are the rules reviewers check first.
-2. Run `make test`, `make check`, and `make exports` if you touched codegen, components or templates.
+2. Run `make test`, `make check`, and `make exports` plus `make a11y` if you touched codegen, components or templates.
 3. Fill in the pull request template. Screenshots for anything visual.
 4. Keep commits focused and use Conventional Commit messages (`feat(web): …`, `fix(api): …`).
 

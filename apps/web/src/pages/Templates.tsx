@@ -18,6 +18,7 @@ export default function Templates() {
         </div>
         {me && <Link className="btn btn--primary" to="/templates/new">+ Create a template</Link>}
       </div>
+      <h2 className="sr-only">All templates</h2>
       {templates.isLoading ? <Spinner /> : <div className="grid">{templates.data?.map((t) => <TemplateCard key={t.slug} template={t} />)}</div>}
     </div>
   );

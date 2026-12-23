@@ -79,7 +79,7 @@ export default function Landing() {
           </div>
           <div className="card" style={{ overflowX: "auto" }}>
             <table className="table">
-              <thead><tr><th scope="col"></th><th scope="col">Typical hosted builder</th><th scope="col">Devfolio</th></tr></thead>
+              <thead><tr><th scope="col"><span className="sr-only">Feature</span></th><th scope="col">Typical hosted builder</th><th scope="col">Devfolio</th></tr></thead>
               <tbody>
                 {COMPARE.map((r) => (
                   <tr key={r.label}><th scope="row" style={{ textAlign: "left" }}>{r.label}</th><td className="muted"><span className="cross">✕</span> {r.others}</td><td><span className="check">✓</span> {r.us}</td></tr>
