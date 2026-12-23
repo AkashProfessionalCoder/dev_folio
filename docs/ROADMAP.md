@@ -8,7 +8,7 @@ v2 (`apps/` + `packages/`) is the rebuild described in [vision.md](vision.md).
 - [x] FastAPI + PostgreSQL API with Alembic migrations, tests against a real database
 - [x] One JSON Resume profile; components bind props to it
 - [x] Components with permanent versions, forks, stars, static scan warnings, React and Vue implementations
-- [x] Templates as sections + design tokens; three official templates, eight official animated components
+- [x] Templates as sections + design tokens; four official templates, twelve official animated components
 - [x] Code generation for React + Vite, Next.js (static export) and Vue + Vite, with SEO tags, JSON-LD,
       sitemap, robots, credits and a GitHub Pages workflow; exports build in CI
 - [x] Numbered releases, re-export of any release to any framework, roll back by redeploying

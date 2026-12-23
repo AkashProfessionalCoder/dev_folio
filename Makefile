@@ -46,7 +46,7 @@ lint: ## Lint Python with ruff (if installed)
 
 check: ## Validate packages/, type-check and build the web app
 	cd apps/api && ../../$(VPY) -m devfolio_api.cli check-packages
-	cd apps/web && npm run build
+	cd apps/web && npm test && npm run build
 
 exports: ## Generate every template for every target and run a real npm build on each
 	cd apps/api && ../../$(VPY) scripts/build_exports.py

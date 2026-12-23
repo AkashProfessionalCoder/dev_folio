@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { slugify } from "@/lib/hooks";
+import { orderedSections } from "@/pages/editor/SectionsPanel";
+import type { SectionRef } from "@/lib/types";
+
+const s = (id: string): SectionRef => ({ id, component: "c", version: "1.0.0", props: {}, bindings: {} });
+
+describe("orderedSections", () => {
+  it("puts listed ids first and keeps the template order for the rest, like the API", () => {
+    const out = orderedSections([s("a"), s("b"), s("c")], ["c", "missing", "a"]);
+    expect(out.map((x) => x.id)).toEqual(["c", "a", "b"]);
+  });
+});
+
+describe("slugify", () => {
+  it("makes URL-safe slugs", () => {
+    expect(slugify("  Neon Timeline v2!  ")).toBe("neon-timeline-v2");
+    expect(slugify("Café Déjà Vu")).toBe("cafe-deja-vu");
+  });
+});

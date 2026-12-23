@@ -37,9 +37,10 @@ export const Select = (props: SelectHTMLAttributes<HTMLSelectElement>) => <selec
 
 export function Tabs<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string }) {
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
+    // A segmented control: one pressed button per group (not ARIA tabs, which need linked panels).
+    <div className="tabs" role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" role="tab" aria-selected={value === o.value} className="tabs__tab" onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" aria-pressed={value === o.value} className="tabs__tab" onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}
