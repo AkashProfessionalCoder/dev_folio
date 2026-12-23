@@ -115,6 +115,23 @@ Every project gets `content.json` (the resolved props, so users can edit text by
 
 ZIP exports are deterministic: same release, same bytes.
 
+## Previews and the Sandpack bundler
+
+The builder previews the real generated project with Sandpack (`@codesandbox/sandpack-react`). The API returns
+the files; Sandpack bundles and runs them in an iframe on another origin, so pasted component code can never
+read the builder's cookies or DOM. If the bundler doesn't load within 25 seconds, the preview says so instead
+of staying blank (`Watchdog` in `apps/web/src/components/Preview.tsx`), and ZIP export still works.
+
+By default the bundler is CodeSandbox's hosted one (a `<version>-sandpack.codesandbox.io` subdomain), so the
+browser must be able to reach it; some company networks block it. To host it yourself, following
+[Sandpack's guide](https://sandpack.codesandbox.io/docs/guides/hosting-the-bundler):
+
+1. Clone `codesandbox-client`, run `yarn install`, `yarn build:deps`, then `yarn build:sandpack`.
+2. Serve the resulting `www` folder from its own origin (for example `https://sandbox.example.com`), never from
+   the builder's origin, so previewed code stays isolated.
+3. Build the builder with that address: `VITE_SANDPACK_BUNDLER_URL=https://sandbox.example.com npm run build`,
+   or `docker build --build-arg VITE_SANDPACK_BUNDLER_URL=... -f apps/web/Dockerfile .`.
+
 ## Security model
 
 | Risk | Control |
