@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ImageField } from "@/components/ImageField";
 import { ListEditor } from "@/components/PropsForm";
 import { Button, Field, Input, Textarea } from "@/components/ui";
+import { api, ApiError } from "@/lib/api";
 import type { ResumeProfile } from "@/lib/types";
 
 type Rec = Record<string, unknown>;
@@ -15,6 +16,31 @@ export function ProfilePanel({ value, onChange }: { value: ResumeProfile; onChan
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
+  const [showGitHub, setShowGitHub] = useState(false);
+  const [ghUser, setGhUser] = useState("");
+  const [ghBusy, setGhBusy] = useState(false);
+  const [ghNote, setGhNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function importGitHub() {
+    if (!ghUser.trim()) return;
+    setGhBusy(true);
+    setGhNote(null);
+    try {
+      const res = await api.importGitHub(ghUser.trim());
+      onChange(res.data);
+      const parts = [
+        res.projects_added.length && `added ${res.projects_added.length} project${res.projects_added.length === 1 ? "" : "s"} (${res.projects_added.join(", ")})`,
+        res.filled.length && `filled ${res.filled.join(", ")}`,
+        res.skills_added.length && `added your languages`,
+      ].filter(Boolean);
+      setGhNote({ ok: true, text: parts.length ? `Done: ${parts.join("; ")}. Edit anything below.` : "Nothing new to add: your profile already has it all." });
+      setShowGitHub(false);
+    } catch (e) {
+      setGhNote({ ok: false, text: e instanceof ApiError ? e.message : "The import didn't work. Try again." });
+    } finally {
+      setGhBusy(false);
+    }
+  }
 
   const text = (label: string, key: keyof NonNullable<ResumeProfile["basics"]>, opts: { area?: boolean; type?: string; hint?: string } = {}) => (
     <Field label={label} hint={opts.hint}>
@@ -66,9 +92,19 @@ export function ProfilePanel({ value, onChange }: { value: ResumeProfile; onChan
         This is your profile, shared by all your portfolios. It follows the open <a href="https://jsonresume.org/schema" target="_blank" rel="noreferrer">JSON Resume</a> format.
       </p>
       <div className="row">
-        <Button size="sm" onClick={() => setShowImport(!showImport)}>Import a JSON Resume</Button>
+        <Button size="sm" onClick={() => setShowGitHub(!showGitHub)} aria-expanded={showGitHub}>Import from GitHub</Button>
+        <Button size="sm" onClick={() => setShowImport(!showImport)} aria-expanded={showImport}>Import a JSON Resume</Button>
         <a className="btn btn--sm btn--ghost" download="resume.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(value, null, 2))}`}>Download as JSON</a>
       </div>
+      {showGitHub && (
+        <form className="stack stack--sm" onSubmit={(e) => { e.preventDefault(); importGitHub(); }}>
+          <Field label="GitHub username" hint="Public repositories only. Fills empty fields and adds your best projects; nothing you wrote is replaced.">
+            {(id) => <Input id={id} value={ghUser} onChange={(e) => setGhUser(e.target.value)} placeholder="octocat" autoComplete="off" spellCheck={false} />}
+          </Field>
+          <Button size="sm" variant="primary" type="submit" loading={ghBusy} disabled={!ghUser.trim()}>Import</Button>
+        </form>
+      )}
+      {ghNote && <p role="status" className={ghNote.ok ? "faint" : "field__error"} style={{ margin: 0, fontSize: "0.85rem" }}>{ghNote.text}</p>}
       {showImport && (
         <div className="stack stack--sm">
           <Textarea code aria-label="JSON Resume" value={importText} onChange={(e) => setImportText(e.target.value)} placeholder='{"basics": {"name": "..."}}' />

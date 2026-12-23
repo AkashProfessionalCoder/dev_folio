@@ -25,7 +25,7 @@ from devfolio_api import models  # noqa: E402,F401
 from devfolio_api.cli import seed  # noqa: E402
 from devfolio_api.db import Base, reset_engine  # noqa: E402
 from devfolio_api.main import create_app  # noqa: E402
-from devfolio_api.ratelimit import auth_limiter, upload_limiter  # noqa: E402
+from devfolio_api.ratelimit import auth_limiter, import_limiter, upload_limiter  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -47,6 +47,7 @@ def clean_db(engine):
     seed(demo=False)
     auth_limiter.reset()
     upload_limiter.reset()
+    import_limiter.reset()
     yield
 
 

@@ -39,6 +39,7 @@ curl -s "$API/api/leaderboard/components?period=week"
 | auth | `POST` | `/api/auth/token` | Bearer token for scripts and the CLI. Same rules as /login. |
 | profile | `GET` | `/api/profile` | Get Profile |
 | profile | `PUT` | `/api/profile` | Put Profile |
+| profile | `POST` | `/api/profile/import/github` | Fill empty profile fields and add projects from a public GitHub account. Returns the merged profile unsaved; nothing the user wrote is overwritten. |
 | components | `GET` | `/api/components` | List Components |
 | components | `POST` | `/api/components` | Create |
 | components | `POST` | `/api/components/infer-props` | Read prop names from pasted source and suggest types and profile bindings. No AI involved. |

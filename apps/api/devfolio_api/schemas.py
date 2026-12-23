@@ -88,6 +88,18 @@ class ProfileOut(BaseModel):
     updated_at: datetime | None = None
 
 
+class GitHubImportIn(BaseModel):
+    username: str = Field(min_length=1, max_length=39, description="A public GitHub username")
+    max_projects: int = Field(default=6, ge=1, le=12)
+
+
+class GitHubImportOut(BaseModel):
+    data: dict[str, Any] = Field(description="The merged profile. Not saved: PUT /api/profile to keep it.")
+    filled: list[str]
+    projects_added: list[str]
+    skills_added: list[str]
+
+
 class ProfileIn(BaseModel):
     data: dict[str, Any]
 

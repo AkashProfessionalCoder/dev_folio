@@ -109,6 +109,9 @@ export const api = {
   // profile
   profile: () => get<{ data: ResumeProfile; updated_at: string }>("/api/profile"),
   saveProfile: (data: ResumeProfile) => request<{ data: ResumeProfile }>("PUT", "/api/profile", { data }),
+  importGitHub: (username: string, max_projects = 6) =>
+    request<{ data: ResumeProfile; filled: string[]; projects_added: string[]; skills_added: string[] }>(
+      "POST", "/api/profile/import/github", { username, max_projects }),
 
   // components
   components: (params: { q?: string; tag?: string; framework?: string; sort?: string; mine?: boolean; limit?: number; offset?: number }) =>
