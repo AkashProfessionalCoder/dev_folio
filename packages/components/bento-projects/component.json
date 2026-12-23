@@ -1,0 +1,28 @@
+{
+  "slug": "bento-projects",
+  "name": "Bento Projects",
+  "description": "Projects in a bento grid: the first one large and featured, the rest around it, with glowing borders that follow the cursor.",
+  "kind": "section",
+  "tags": ["projects", "bento", "grid", "interactive"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "title", "type": "string", "label": "Heading", "default": "Things I've built" },
+    { "name": "intro", "type": "text", "label": "Intro" },
+    { "name": "projects", "type": "list", "label": "Projects", "bind": "projects",
+      "fields": [ { "name": "name", "type": "string" }, { "name": "description", "type": "text" }, { "name": "url", "type": "url" },
+                  { "name": "image", "type": "image" }, { "name": "keywords", "type": "stringList" } ] }
+  ],
+  "preview_props": {
+    "projects": [
+      { "name": "Orbit", "description": "Realtime satellite tracker that runs in the browser.", "keywords": ["WebGL", "TypeScript"] },
+      { "name": "Ledger", "description": "Plain-text accounting.", "keywords": ["Rust"] },
+      { "name": "Pulse", "description": "Privacy-first analytics.", "keywords": ["Go"] },
+      { "name": "Quill", "description": "Markdown notes that sync.", "keywords": ["Swift"] }
+    ]
+  },
+  "implementations": {
+    "react": { "entry": "BentoProjects.jsx", "files": { "BentoProjects.jsx": "react/BentoProjects.jsx", "BentoProjects.css": "shared/BentoProjects.css" } },
+    "vue": { "entry": "BentoProjects.vue", "files": { "BentoProjects.vue": "vue/BentoProjects.vue", "BentoProjects.css": "shared/BentoProjects.css" } }
+  }
+}

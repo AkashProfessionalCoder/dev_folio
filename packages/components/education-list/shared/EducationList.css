@@ -1,0 +1,14 @@
+.dfel { padding: clamp(4rem, 9vw, 7rem) 1.5rem; }
+.dfel__wrap { max-width: 64rem; margin: 0 auto; }
+.dfel__title { font-size: clamp(2rem, 4.5vw, 3rem); letter-spacing: -0.03em; margin-bottom: 2rem; }
+.dfel__grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); list-style: none; padding: 0; margin: 0; }
+.dfel__card { height: 100%; padding: 1.4rem; border-radius: calc(var(--df-radius) + 2px); background: var(--df-color-surface); border: 1px solid var(--df-color-border); border-top: 3px solid var(--df-color-accent); }
+.dfel__when { font: 0.8rem var(--df-font-mono); color: var(--df-color-muted); }
+.dfel__degree { font-size: 1.15rem; margin: 0.4rem 0 0.2rem; }
+.dfel__school { color: var(--df-color-muted); margin: 0; }
+.dfel__school a { text-decoration: none; }
+.dfel__certs-title { font-size: 1rem; margin: 2.5rem 0 1rem; color: var(--df-color-muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--df-font-mono); }
+.dfel__certs { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0; }
+.dfel__cert { display: inline-flex; gap: 0.5rem; align-items: baseline; padding: 0.55rem 0.9rem; border-radius: 999px; border: 1px solid var(--df-color-border); background: var(--df-color-surface); font-size: 0.92rem; }
+.dfel__cert span { color: var(--df-color-muted); font-size: 0.82rem; }
+.dfel__cert a { text-decoration: none; }

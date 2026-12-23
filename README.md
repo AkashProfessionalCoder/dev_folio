@@ -53,9 +53,10 @@ make web                # http://localhost:5173  (sign in: demo@example.com / de
 | `packages/` | Official components (React and Vue) and templates as files. |
 | `docs/` | Architecture, component and template formats, design guide, publishing, API, glossary, roadmap. |
 
-Official templates: **Aurora** (dark, animated), **Paper** (light, editorial) and **Sunset** (warm, bold), built
-from eight components: Aurora Hero, Glass Nav, About Split, Project Grid, Experience Timeline, Skills Marquee,
-Contact CTA and Footer Minimal.
+Official templates: **Aurora** (dark, animated), **Paper** (light, editorial), **Sunset** (warm, bold) and
+**Terminal** (for developers), built from twelve components: Aurora Hero, Terminal Hero, Glass Nav, About Split,
+Stats Counter, Project Grid, Bento Projects, Experience Timeline, Skills Marquee, Education List, Contact CTA and
+Footer Minimal, each in React and Vue.
 
 ## Documentation
 

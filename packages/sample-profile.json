@@ -66,6 +66,14 @@
         "Go",
         "PostgreSQL"
       ]
+    },
+    {
+      "name": "Quill",
+      "description": "Markdown notes that sync between devices.",
+      "keywords": [
+        "Swift",
+        "CRDT"
+      ]
     }
   ],
   "skills": [
@@ -97,6 +105,13 @@
       "studyType": "BSc",
       "startDate": "2011",
       "endDate": "2014"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Cloud Practitioner",
+      "issuer": "AWS",
+      "date": "2023-05"
     }
   ]
 }

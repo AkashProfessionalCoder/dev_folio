@@ -1,0 +1,20 @@
+{
+  "slug": "stats-counter",
+  "name": "Stats Counter",
+  "description": "A band of big numbers that count up when they scroll into view. Good for years of experience, projects shipped or users served.",
+  "kind": "section",
+  "tags": ["stats", "numbers", "animated"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "stats", "type": "list", "label": "Numbers",
+      "default": [ { "value": 8, "suffix": "+", "label": "Years building software" }, { "value": 40, "suffix": "", "label": "Projects shipped" },
+                   { "value": 12, "suffix": "k", "label": "People using my work" } ],
+      "fields": [ { "name": "value", "type": "number" }, { "name": "suffix", "type": "string" }, { "name": "label", "type": "string" } ] }
+  ],
+  "preview_props": {},
+  "implementations": {
+    "react": { "entry": "StatsCounter.jsx", "files": { "StatsCounter.jsx": "react/StatsCounter.jsx", "StatsCounter.css": "shared/StatsCounter.css" } },
+    "vue": { "entry": "StatsCounter.vue", "files": { "StatsCounter.vue": "vue/StatsCounter.vue", "StatsCounter.css": "shared/StatsCounter.css" } }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "slug": "terminal",
+  "name": "Terminal",
+  "description": "For developers who live in the shell: a hero that types itself, stats, a bento grid of projects and a phosphor-green palette.",
+  "version": "1.0.0",
+  "sections": [
+    {
+      "id": "nav",
+      "component": "glass-nav",
+      "version": "1.0.0",
+      "props": {
+        "items": [
+          {
+            "label": "Work",
+            "href": "#projects"
+          },
+          {
+            "label": "Experience",
+            "href": "#experience"
+          },
+          {
+            "label": "Education",
+            "href": "#education"
+          },
+          {
+            "label": "Contact",
+            "href": "#contact"
+          }
+        ]
+      },
+      "bindings": {}
+    },
+    {
+      "id": "hero",
+      "component": "terminal-hero",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "stats",
+      "component": "stats-counter",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "projects",
+      "component": "bento-projects",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "experience",
+      "component": "experience-timeline",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "skills",
+      "component": "skills-marquee",
+      "version": "1.0.0",
+      "props": {
+        "title": "Stack"
+      },
+      "bindings": {}
+    },
+    {
+      "id": "education",
+      "component": "education-list",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "contact",
+      "component": "contact-cta",
+      "version": "1.0.0",
+      "props": {
+        "title": "$ ./contact --now"
+      },
+      "bindings": {}
+    },
+    {
+      "id": "footer",
+      "component": "footer-minimal",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    }
+  ],
+  "tokens": {
+    "colors": {
+      "bg": "#05080a",
+      "surface": "#0b1114",
+      "text": "#d7f5e3",
+      "muted": "#7d9a8a",
+      "accent": "#2bd97c",
+      "accent-2": "#5ce1e6",
+      "border": "#16242a"
+    },
+    "fonts": {
+      "heading": "'JetBrains Mono', ui-monospace, monospace",
+      "body": "'Inter', system-ui, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, monospace"
+    },
+    "radius": "8px",
+    "motion": "full",
+    "fonts_href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600&display=swap"
+  }
+}
