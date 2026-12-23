@@ -476,4 +476,14 @@ class TemplatePreviewIn(BaseModel):
     framework: Framework = "react"
 
 
+class AssetOut(BaseModel):
+    id: uuid.UUID
+    ref: str = Field(description="Put this in a profile field or an image prop: asset://<id>")
+    url: str = Field(description="Where this API serves the image, for showing it in the builder")
+    filename: str
+    content_type: str
+    size: int
+    created_at: datetime
+
+
 PropDef.model_rebuild()

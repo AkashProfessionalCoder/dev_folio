@@ -1,11 +1,11 @@
 """Community components: browse, create, version, fork, star, import."""
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import aliased, selectinload
 
-from ..deps import DB, CurrentUser, OptionalUser
+from ..deps import DB, CurrentUser, OptionalUser, api_base
 from ..models import Component, ComponentStar, ComponentUse, User
 from ..schemas import (
     ComponentDetail,
@@ -120,11 +120,11 @@ def infer(data: InferPropsIn):
 
 
 @router.post("/preview", response_model=PreviewOut)
-def preview_unsaved(data: ComponentPreviewIn, user: CurrentUser):
+def preview_unsaved(data: ComponentPreviewIn, request: Request, user: CurrentUser):
     """Runnable project for code that isn't saved yet. Signed-in only, to keep it from being an open code relay."""
     try:
         return component_preview(data.framework, data.implementation.model_dump(), data.props,
-                                 data.tokens.model_dump(exclude_none=True))
+                                 data.tokens.model_dump(exclude_none=True), api_base=api_base(request))
     except (CodegenError, ValueError) as exc:
         raise HTTPException(422, str(exc)) from exc
 

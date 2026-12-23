@@ -187,3 +187,14 @@ export interface ResumeProfile {
   education?: Record<string, unknown>[];
   [key: string]: unknown;
 }
+
+/** An uploaded image. Put `ref` (asset://<id>) in a profile field or an image prop. */
+export interface Asset {
+  id: string;
+  ref: string;
+  url: string;
+  filename: string;
+  content_type: string;
+  size: number;
+  created_at: string;
+}

@@ -1,13 +1,13 @@
 """Portfolios: a user's site. Preview it, publish numbered releases, export or deploy them."""
 import uuid
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from ..config import get_settings
-from ..deps import DB, CurrentUser
-from ..models import ComponentUse, DeployTarget, Portfolio, Release, TemplateVersion, User
+from ..deps import DB, CurrentUser, api_base
+from ..models import Asset, ComponentUse, DeployTarget, Portfolio, Release, TemplateVersion, User
 from ..schemas import (
     DeployTargetIn,
     PortfolioIn,
@@ -19,6 +19,7 @@ from ..schemas import (
     Target,
 )
 from ..security import EncryptionUnavailable, decrypt_secret, encrypt_secret
+from ..services import assets as asset_service
 from ..services import catalog
 from ..services.codegen import CodegenError, generate, to_zip
 from ..services.github_publish import GitHubPublisher, PublishError
@@ -91,11 +92,21 @@ def _manifest(db, user: User, p: Portfolio, target: str, release_number: int | N
         raise HTTPException(422, str(exc)) from exc
 
 
-def _generate(manifest: dict, target: str):
+def _generate(manifest: dict, target: str, db=None):
+    """Generate a project. With `db`, uploaded images are copied into it (exports and deploys)."""
     try:
-        return generate(manifest, target)
+        return generate(manifest, target, assets=load_assets(db, manifest) if db is not None else None)
     except (CodegenError, ValueError) as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+def load_assets(db, manifest: dict) -> dict[uuid.UUID, asset_service.AssetBytes]:
+    """The bytes of every image the manifest references, in one query."""
+    ids = asset_service.collect_ids(manifest)
+    if not ids:
+        return {}
+    rows = db.execute(select(Asset.id, Asset.content_type, Asset.data).where(Asset.id.in_(ids)))
+    return {r.id: asset_service.AssetBytes(r.content_type, r.data) for r in rows}
 
 
 def _release_out(r: Release) -> dict:
@@ -174,11 +185,13 @@ def delete(portfolio_id: uuid.UUID, user: CurrentUser, db: DB):
 
 
 @router.get("/{portfolio_id}/preview", response_model=PreviewOut)
-def preview(portfolio_id: uuid.UUID, user: CurrentUser, db: DB, target: Target | None = None):
+def preview(portfolio_id: uuid.UUID, request: Request, user: CurrentUser, db: DB, target: Target | None = None):
     """The generated project for the current draft, used by the in-browser preview."""
     p = _own(db, user, portfolio_id)
     target = target or p.target
-    project = _generate(_manifest(db, user, p, target), target)
+    # Images stay on this API in previews, so the files stay small text.
+    manifest = asset_service.for_preview(_manifest(db, user, p, target), api_base(request))
+    project = _generate(manifest, target)
     deps = {**project.dependencies, **project.dev_dependencies}
     return {"target": target, "files": project.files, "dependencies": deps, "warnings": project.warnings}
 
@@ -187,7 +200,7 @@ def preview(portfolio_id: uuid.UUID, user: CurrentUser, db: DB, target: Target |
 def export_draft(portfolio_id: uuid.UUID, user: CurrentUser, db: DB, target: Target | None = None):
     p = _own(db, user, portfolio_id)
     target = target or p.target
-    project = _generate(_manifest(db, user, p, target), target)
+    project = _generate(_manifest(db, user, p, target), target, db)
     return _zip_response(project, f"{p.slug}-draft-{target}")
 
 
@@ -217,7 +230,7 @@ def publish(portfolio_id: uuid.UUID, data: ReleaseIn, user: CurrentUser, db: DB)
     db.execute(select(Portfolio.id).where(Portfolio.id == p.id).with_for_update())
     number = (db.scalar(select(func.max(Release.number)).where(Release.portfolio_id == p.id)) or 0) + 1
     manifest = _manifest(db, user, p, p.target, release_number=number)
-    project = _generate(manifest, p.target)  # fail before saving if it can't build
+    project = _generate(manifest, p.target, db)  # fail before saving if it can't build
 
     release = Release(portfolio_id=p.id, number=number, notes=data.notes, target=p.target, manifest=manifest)
     db.add(release)
@@ -245,7 +258,7 @@ def export_release(portfolio_id: uuid.UUID, number: int, user: CurrentUser, db: 
     if r is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Release not found")
     target = target or r.target
-    project = _generate({**r.manifest, "target": target}, target)
+    project = _generate({**r.manifest, "target": target}, target, db)
     return _zip_response(project, f"{p.slug}-v{number}-{target}")
 
 
@@ -258,7 +271,7 @@ def redeploy(portfolio_id: uuid.UUID, number: int, user: CurrentUser, db: DB):
     r = db.scalar(select(Release).where(Release.portfolio_id == p.id, Release.number == number))
     if r is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Release not found")
-    _deploy(db, p, r, _generate(r.manifest, r.target))
+    _deploy(db, p, r, _generate(r.manifest, r.target, db))
     return _release_out(r)
 
 
@@ -272,6 +285,7 @@ def _deploy(db, p: Portfolio, release: Release, project) -> None:
                 repo=dt.repo_name,
                 branch=dt.branch,
                 files=project.files,
+                binary=project.binary,
                 message=f"Publish release v{release.number} from Devfolio\n\n{release.notes}".strip(),
             )
         release.deploy_status, release.deploy_commit_sha, release.deploy_error = "pushed", result.commit_sha, None

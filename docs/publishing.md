@@ -50,6 +50,23 @@ for project sites and to nothing for `<username>.github.io`, and both Vite and N
 
 The release is kept either way; only its deploy status changes.
 
+## Images
+
+Images uploaded in the builder are stored as `asset://<id>` references, so profiles, overrides and releases
+never depend on where the API runs.
+
+- **Previews** load them from the API at `/api/assets/<id>` (public, cached for a year, served with a sandbox
+  CSP so a mislabeled file can't run script).
+- **Exports and deploys** copy each image into the project as `public/media/<first 16 hex of sha256>.<ext>`
+  and reference it as `media/<name>`. The path is relative, so it works on `username.github.io` and under a
+  project path like `/portfolio/` alike, and the hash in the name makes it safe to cache forever. On GitHub,
+  images are sent as base64 blobs, because the Git Data API's inline tree content is text only.
+- **Social cards** need an absolute image URL. A bundled image is used for `og:image` only when the site URL is
+  known (after a GitHub repository is connected); otherwise the tag is left out rather than written wrong.
+- Uploads are sniffed by their first bytes, not by name or the browser's claim. SVG is refused because it can
+  carry script. Limits: 2 MB per image and 25 MB per user (`MAX_ASSET_BYTES`, `MAX_ASSET_BYTES_PER_USER`).
+- Deleting an image doesn't break old releases: they export without it and the export lists a warning.
+
 ## Other hosts
 
 Every export also works on Vercel, Netlify or Cloudflare Pages: import the repository, build command

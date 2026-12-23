@@ -131,7 +131,8 @@ class GitHubPublisher:
             return True
         return False
 
-    def publish(self, *, owner: str, repo: str, branch: str, files: dict[str, str], message: str) -> PublishResult:
+    def publish(self, *, owner: str, repo: str, branch: str, files: dict[str, str], message: str,
+                binary: dict[str, bytes] | None = None) -> PublishResult:
         parent, base_tree = self._head(owner, repo, branch)
         if parent is None:
             parent, base_tree = self._bootstrap_empty_repo(owner, repo, branch)
@@ -141,8 +142,15 @@ class GitHubPublisher:
         for path, content in sorted(files.items()):
             if path in kept_paths:
                 continue
-            # Inline content works for text files; the generator only writes text.
+            # Inline content works for text files.
             tree_entries.append({"path": path, "mode": "100644", "type": "blob", "content": content})
+        for path, data in sorted((binary or {}).items()):
+            if path in kept_paths:
+                continue
+            # Binary files (images) need a base64 blob first; inline tree content is text only.
+            blob = self._req("POST", f"/repos/{owner}/{repo}/git/blobs",
+                             json={"content": base64.b64encode(data).decode("ascii"), "encoding": "base64"}).json()
+            tree_entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
 
         tree = self._req("POST", f"/repos/{owner}/{repo}/git/trees", json={"tree": tree_entries}).json()
         commit = self._req(

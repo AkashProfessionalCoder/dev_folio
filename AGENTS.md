@@ -61,6 +61,9 @@ Demo sign-in after `make seed`: `demo@example.com` / `demo-password-123`.
    iframe. Every saved version is statically scanned (`services/scanning.py`) and warnings are shown.
 7. **Profile is JSON Resume.** Components bind props to profile paths (`basics.name`, `projects`), never to
    template-specific keys, so switching templates never loses data.
+8. **Uploaded images are `asset://<id>` references.** They are stored as references everywhere (profile,
+   props, release manifests). Only `services/assets.py` turns them into URLs (previews) or files under
+   `public/media/` (exports and deploys). Never store an API URL for an uploaded image.
 
 ## Conventions
 

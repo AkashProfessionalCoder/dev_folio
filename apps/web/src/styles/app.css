@@ -119,6 +119,10 @@ code, pre, kbd { font-family: var(--font-mono); font-size: 0.88em; }
 .field__label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 .field__hint { font-size: 0.8rem; color: var(--text-faint); }
 .field__error { font-size: 0.85rem; color: var(--red); }
+.image-field { display: flex; align-items: center; gap: 0.5rem; }
+.image-field .input { flex: 1; min-width: 0; }
+.image-field .input[readonly] { color: var(--text-muted); }
+.image-field__thumb { width: 44px; height: 44px; flex: none; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); }
 .input, .textarea, .select {
   width: 100%; min-height: 38px; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong); background: var(--bg-raised); color: var(--text); font: inherit;

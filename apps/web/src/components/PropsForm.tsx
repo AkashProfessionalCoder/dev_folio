@@ -6,6 +6,7 @@
  * only override what they want to change.
  */
 import type { PropDef } from "@/lib/types";
+import { ImageField } from "./ImageField";
 import { Button, Field, Input, Textarea } from "./ui";
 
 type Value = unknown;
@@ -62,6 +63,9 @@ export function PropField({ prop, value, onChange }: { prop: PropDef; value: Val
           )}
         </Field>
       );
+    case "image":
+      return <ImageField label={label} hint={hint} value={value as string | undefined} placeholder={placeholderFor(prop)}
+        onChange={(v) => onChange(v)} />;
     case "list":
       return <ListField prop={prop} value={value as Values[] | undefined} onChange={onChange} />;
     case "object":
@@ -70,7 +74,7 @@ export function PropField({ prop, value, onChange }: { prop: PropDef; value: Val
       return (
         <Field label={label} hint={hint}>
           {(id) => (
-            <Input id={id} type={prop.type === "url" || prop.type === "image" ? "url" : "text"} value={(value as string) ?? ""}
+            <Input id={id} type={prop.type === "url" ? "url" : "text"} value={(value as string) ?? ""}
               placeholder={placeholderFor(prop)} onChange={(e) => onChange(e.target.value || undefined)} />
           )}
         </Field>

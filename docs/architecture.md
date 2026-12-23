@@ -61,6 +61,7 @@ erDiagram
 | `component_uses` | One row per component per release; feeds leaderboards. |
 | `component_stars` | Composite key (user, component). |
 | `deploy_targets` | Repo owner/name/branch and a Fernet-encrypted token. |
+| `assets` | Uploaded images (bytes, type, sha256), unique per owner and hash, indexed by owner and date. Referenced as `asset://<id>`. |
 
 ### Indexes and query plan
 

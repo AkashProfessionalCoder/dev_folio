@@ -1,5 +1,6 @@
 /** Edits the profile (JSON Resume). Every template reads from it. */
 import { useState } from "react";
+import { ImageField } from "@/components/ImageField";
 import { ListEditor } from "@/components/PropsForm";
 import { Button, Field, Input, Textarea } from "@/components/ui";
 import type { ResumeProfile } from "@/lib/types";
@@ -79,7 +80,7 @@ export function ProfilePanel({ value, onChange }: { value: ResumeProfile; onChan
       {text("Name", "name")}
       {text("Headline", "label", { hint: "For example: Product engineer" })}
       {text("Email", "email", { type: "email" })}
-      {text("Photo URL", "image", { type: "url" })}
+      <ImageField label="Photo" value={str(basics.image) || undefined} onChange={(v) => setBasics({ image: v ?? "" })} />
       {text("About you", "summary", { area: true })}
       <Field label="City">{(id) => <Input id={id} value={basics.location?.city ?? ""} onChange={(e) => setBasics({ location: { ...basics.location, city: e.target.value } })} />}</Field>
       <ListEditor label="Profiles and links" items={profiles} newItem={() => ({ network: "", url: "" })}
@@ -98,7 +99,9 @@ export function ProfilePanel({ value, onChange }: { value: ResumeProfile; onChan
       <ListEditor label="Projects" items={projects} newItem={(): Rec => ({})} itemLabel={(it) => str(it.name) || "Project"} onChange={(items) => setList("projects", items)}
         render={(_, i) => [
           itemField(projects, "projects", i, "name", "Name"), itemField(projects, "projects", i, "description", "Description", true),
-          itemField(projects, "projects", i, "url", "Link"), itemField(projects, "projects", i, "image", "Image URL"),
+          itemField(projects, "projects", i, "url", "Link"),
+          <ImageField key="image" label="Screenshot" value={str(projects[i].image) || undefined}
+            onChange={(v) => setList("projects", projects.map((it, j) => (j === i ? { ...it, image: v ?? "" } : it)))} />,
           listField(projects, "projects", i, "keywords", "Technologies"),
         ]} />
       <ListEditor label="Skills" items={skills} newItem={(): Rec => ({})} itemLabel={(it) => str(it.name) || "Group"} onChange={(items) => setList("skills", items)}

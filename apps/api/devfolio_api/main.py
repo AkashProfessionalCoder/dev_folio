@@ -10,7 +10,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import get_settings
-from .routers import auth, components, health, leaderboard, portfolios, profile, templates
+from .routers import assets, auth, components, health, leaderboard, portfolios, profile, templates
 
 log = logging.getLogger("devfolio")
 
@@ -49,7 +49,7 @@ def create_app() -> FastAPI:
         return JSONResponse({"detail": "Something went wrong on our side"}, status_code=500)
 
     for router in (health.router, auth.router, profile.router, components.router, templates.router,
-                   portfolios.router, leaderboard.router):
+                   portfolios.router, leaderboard.router, assets.router):
         app.include_router(router)
     return app
 

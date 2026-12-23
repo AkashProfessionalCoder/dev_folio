@@ -55,6 +55,8 @@ class SectionPlan:
 class Project:
     target: str
     files: dict[str, str] = field(default_factory=dict)
+    # Binary files (uploaded images) by path, written next to `files`.
+    binary: dict[str, bytes] = field(default_factory=dict)
     dependencies: dict[str, str] = field(default_factory=dict)
     dev_dependencies: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)

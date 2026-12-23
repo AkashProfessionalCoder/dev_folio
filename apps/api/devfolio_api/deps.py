@@ -40,3 +40,8 @@ def current_user(user: Annotated[User | None, Depends(optional_user)]) -> User:
 
 CurrentUser = Annotated[User, Depends(current_user)]
 OptionalUser = Annotated[User | None, Depends(optional_user)]
+
+
+def api_base(request: Request) -> str:
+    """This API's public origin: PUBLIC_API_URL if set, otherwise the host the request came to."""
+    return get_settings().public_api_url.rstrip("/") or str(request.base_url).rstrip("/")

@@ -17,6 +17,7 @@ Use these words the same way in code, docs and the interface.
 | **Portfolio** | A user's site: a template version plus the user's overrides and an export target. |
 | **Overrides** | Per-portfolio changes: section order, hidden sections, prop values, tokens and SEO text. |
 | **Target** | The framework of the generated project: `react-vite`, `nextjs` or `vue-vite`. |
+| **Asset** | An uploaded image, referenced as `asset://<id>`. Previews load it from the API; exports copy it to `public/media/`. |
 | **Manifest** | The self-contained JSON that describes exactly what to generate: resolved props, pinned code, tokens, SEO. |
 | **Codegen** | The code generator: manifest in, project files out. Pure, no database or network. |
 | **Release** | A numbered, permanent manifest created by Publish (`v1`, `v2`, …). |

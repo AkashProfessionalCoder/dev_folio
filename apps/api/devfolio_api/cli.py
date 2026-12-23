@@ -100,6 +100,13 @@ def seed(demo: bool = False) -> None:
             elif data.version.version not in {v.version for v in existing.versions}:
                 catalog.add_component_version(db, existing, ComponentVersionIn.model_validate(data.version.model_dump()))
                 print(f"  + component {data.slug}@{data.version.version} (new version)")
+            else:
+                stored = next(v for v in existing.versions if v.version == data.version.version)
+                wanted = ComponentVersionIn.model_validate(data.version.model_dump()).model_dump(mode="json")["implementations"]
+                if stored.implementations != wanted:
+                    # Versions never change once stored, so an edited package needs a new version number.
+                    print(f"  ! component {data.slug}@{data.version.version} differs from the database copy; "
+                          "bump its version in component.json (or recreate a local dev database)")
         db.flush()
         for data in iter_template_packages():
             existing = db.scalar(select(catalog.Template).where(catalog.Template.slug == data.slug))

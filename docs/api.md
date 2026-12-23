@@ -72,6 +72,10 @@ curl -s "$API/api/leaderboard/components?period=week"
 | portfolios | `PUT` | `/api/portfolios/{portfolio_id}/deploy-target` | Set Deploy Target |
 | portfolios | `DELETE` | `/api/portfolios/{portfolio_id}/deploy-target` | Remove Deploy Target |
 | leaderboard | `GET` | `/api/leaderboard/components` | Components |
+| assets | `POST` | `/api/assets` | Upload one image (multipart field `file`): PNG, JPEG, WebP, GIF or AVIF, up to 2 MB. Returns `ref` (`asset://<id>`) to put in the profile or an image prop. |
+| assets | `GET` | `/api/assets` | My images, newest first. |
+| assets | `GET` | `/api/assets/{asset_id}` | The image bytes. Public and cached forever, so previews can load it with a plain `<img>`. |
+| assets | `DELETE` | `/api/assets/{asset_id}` | Delete one of my images. Releases that used it still export, without it and with a warning. |
 
-Signed-in endpoints: everything under `/api/profile` and `/api/portfolios`, and every write under
-`/api/components` and `/api/templates`. Portfolios are only visible to their owner (`404` for anyone else).
+Signed-in endpoints: everything under `/api/profile` and `/api/portfolios`, every write under
+`/api/components` and `/api/templates`, and everything under `/api/assets` except reading one image. Portfolios are only visible to their owner (`404` for anyone else).

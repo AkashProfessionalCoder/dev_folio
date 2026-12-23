@@ -156,6 +156,7 @@ class FakeGitHub:
     def __init__(self):
         self.calls = []
         self.tree = None
+        self.blobs = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         path, method = request.url.path, request.method
@@ -168,6 +169,11 @@ class FakeGitHub:
             return httpx.Response(200, json={"tree": [
                 {"path": "CNAME", "mode": "100644", "type": "blob", "sha": "cname-sha"},
                 {"path": "old.txt", "mode": "100644", "type": "blob", "sha": "old-sha"}]})
+        if method == "POST" and path.endswith("/git/blobs"):
+            body = json.loads(request.content)
+            assert body["encoding"] == "base64"
+            self.blobs.append(body["content"])
+            return httpx.Response(201, json={"sha": f"blob-{len(self.blobs)}"})
         if method == "POST" and path.endswith("/git/trees"):
             self.tree = json.loads(request.content)["tree"]
             return httpx.Response(201, json={"sha": "new-tree"})

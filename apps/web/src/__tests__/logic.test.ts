@@ -1,3 +1,4 @@
+import { imageSrc } from "@/lib/api";
 import { describe, expect, it } from "vitest";
 import { slugify } from "@/lib/hooks";
 import { orderedSections } from "@/pages/editor/SectionsPanel";
@@ -16,5 +17,17 @@ describe("slugify", () => {
   it("makes URL-safe slugs", () => {
     expect(slugify("  Neon Timeline v2!  ")).toBe("neon-timeline-v2");
     expect(slugify("Café Déjà Vu")).toBe("cafe-deja-vu");
+  });
+});
+
+describe("imageSrc", () => {
+  it("loads uploads from the API and leaves URLs alone", () => {
+    expect(imageSrc("asset://3f0c2a4e-1b2c-4d5e-8f90-123456789abc")).toBe("/api/assets/3f0c2a4e-1b2c-4d5e-8f90-123456789abc");
+    expect(imageSrc("https://example.com/me.png")).toBe("https://example.com/me.png");
+  });
+  it("shows nothing for values that can't be an image", () => {
+    expect(imageSrc("")).toBeNull();
+    expect(imageSrc("javascript:alert(1)")).toBeNull();
+    expect(imageSrc("asset://nope")).toBeNull();
   });
 });

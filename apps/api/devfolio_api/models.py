@@ -9,6 +9,9 @@ The data model has four layers:
   design tokens, like a WordPress theme.
 * Portfolio -> Release: a user's site. Every publish creates an immutable,
   numbered Release whose manifest pins exact component code and content.
+
+Uploaded images live in Asset and are referenced as ``asset://<id>`` strings, so
+releases keep pointing at them. See services/assets.py.
 """
 import uuid
 from datetime import UTC, datetime
@@ -18,6 +21,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -232,3 +236,27 @@ class DeployTarget(TimestampMixin, Base):
     token_encrypted: Mapped[str] = mapped_column(Text, nullable=False)
 
     portfolio: Mapped[Portfolio] = relationship(back_populates="deploy_target")
+
+
+class Asset(TimestampMixin, Base):
+    """An uploaded image. Stored in Postgres so a self-hosted Devfolio needs no object store.
+
+    Images are small (a few hundred KB, capped by MAX_ASSET_BYTES), and exports copy
+    them into the generated project, so the API only serves them to previews.
+    """
+    __tablename__ = "assets"
+    __table_args__ = (
+        # Dedupes re-uploads of the same file.
+        UniqueConstraint("owner_id", "sha256"),
+        # "My images, newest first" without a sort.
+        Index("ix_assets_owner_created", "owner_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_id)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    filename: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    content_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    size: Mapped[int] = mapped_column(Integer, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Deferred so listing assets never loads the bytes.
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, deferred=True)

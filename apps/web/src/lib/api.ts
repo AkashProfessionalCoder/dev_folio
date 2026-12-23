@@ -3,6 +3,7 @@
  * Sessions are an httpOnly cookie, so every request sends credentials and no token is kept in JS.
  */
 import type {
+  Asset,
   ComponentDetail,
   ComponentVersion,
   ComponentSummary,
@@ -53,6 +54,26 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 const get = <T>(path: string) => request<T>("GET", path);
+
+/** Multipart upload; the browser sets the boundary, so no Content-Type header here. */
+async function upload<T>(path: string, file: File): Promise<T> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${BASE}${path}`, { method: "POST", credentials: "include", body: form });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, describe((data as { detail?: unknown }).detail));
+  return data as T;
+}
+
+const ASSET_REF = /^asset:\/\/([0-9a-f-]{36})$/;
+
+/** Where to show an image value in the builder: asset:// refs load from the API, URLs load as they are. */
+export function imageSrc(value: string | undefined | null): string | null {
+  if (!value) return null;
+  const m = ASSET_REF.exec(value);
+  if (m) return `${BASE}/api/assets/${m[1]}`;
+  return /^https?:\/\//.test(value) ? value : null;
+}
 const qs = (params: Record<string, string | number | boolean | undefined | null>) => {
   const s = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => v !== undefined && v !== null && v !== "" && s.set(k, String(v)));
@@ -134,6 +155,11 @@ export const api = {
     `${BASE}/api/portfolios/${id}${number ? `/releases/${number}` : ""}/export${qs({ target })}`,
 
   // leaderboard
+  // Images
+  assets: () => get<Asset[]>("/api/assets"),
+  uploadAsset: (file: File) => upload<Asset>("/api/assets", file),
+  deleteAsset: (id: string) => request<void>("DELETE", `/api/assets/${id}`),
+
   leaderboard: (period: "week" | "month" | "all") =>
     get<{ period: string; since: string | null; entries: LeaderboardEntry[] }>(`/api/leaderboard/components${qs({ period })}`),
 };

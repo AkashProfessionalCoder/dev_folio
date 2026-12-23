@@ -37,3 +37,4 @@ class RateLimiter:
 
 
 auth_limiter = RateLimiter(limit=10, window_seconds=60)
+upload_limiter = RateLimiter(limit=30, window_seconds=60)

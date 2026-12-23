@@ -16,6 +16,7 @@ v2 (`apps/` + `packages/`) is the rebuild described in [vision.md](vision.md).
 - [x] Weekly, monthly and all-time leaderboards ranked by real use
 - [x] Builder: landing, templates, components, leaderboard, portfolio editor with live preview, component editor
       with prop inference and shadcn import, template composer (pick, order and configure components, set tokens)
+- [x] Image uploads stored in Postgres and bundled into exports under `public/media/`
 - [x] v1 security fixes (debug endpoint removed, URI no longer logged, CORS limited)
 
 ## Next
@@ -24,10 +25,9 @@ v2 (`apps/` + `packages/`) is the rebuild described in [vision.md](vision.md).
 | --- | --- | --- |
 | 1 | Deploy v2 (API + Postgres + builder) and move v1 users' data | Ship it; v1 stays up until then |
 | 2 | GitHub App sign-in instead of pasted tokens | Fewer steps and narrower, revocable access |
-| 3 | Image uploads bundled into exports (`public/`) | Photos and project screenshots without hosting elsewhere |
-| 4 | Resume PDF and GitHub import into the profile | Faster first preview |
-| 5 | Review queue, reports and an Official badge flow for maintainers | Safety as community components grow |
-| 6 | Background worker for publishing; shared rate limiter | Scale beyond one API process |
-| 7 | Self-hosted Sandpack bundler option documented and tested | Previews without a third-party bundler |
-| 8 | More targets (Astro, Svelte) and multi-page sites (blog, case studies) | Wider audience |
-| 9 | Optional AI helpers with the user's own key (writing help, component scaffolds) | Useful, never required |
+| 3 | Resume PDF and GitHub import into the profile | Faster first preview |
+| 4 | Review queue, reports and an Official badge flow for maintainers | Safety as community components grow |
+| 5 | Background worker for publishing; shared rate limiter | Scale beyond one API process |
+| 6 | Self-hosted Sandpack bundler option documented and tested | Previews without a third-party bundler |
+| 7 | More targets (Astro, Svelte) and multi-page sites (blog, case studies) | Wider audience |
+| 8 | Optional AI helpers with the user's own key (writing help, component scaffolds) | Useful, never required |

@@ -1,11 +1,11 @@
 """Templates: an ordered list of component versions plus design tokens."""
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
 
-from ..deps import DB, CurrentUser, OptionalUser
+from ..deps import DB, CurrentUser, OptionalUser, api_base
 from ..models import Template
 from ..schemas import ForkIn, PreviewOut, TemplateIn, TemplateOut, TemplatePreviewIn, TemplateVersionIn
 from ..services import catalog
@@ -40,13 +40,14 @@ def create(data: TemplateIn, user: CurrentUser, db: DB):
 
 
 @router.post("/preview", response_model=PreviewOut)
-def preview_unsaved(data: TemplatePreviewIn, user: CurrentUser, db: DB):
+def preview_unsaved(data: TemplatePreviewIn, request: Request, user: CurrentUser, db: DB):
     """Preview a template being composed, filled with the author's own profile (or the sample one)."""
     profile = user.profile.data if user.profile and user.profile.data.get("basics", {}).get("summary") else SAMPLE_PROFILE
     template = {"slug": "draft", "version": "0.0.0", "sections": [s.model_dump() for s in data.sections],
                 "tokens": data.tokens.model_dump(exclude_none=True)}
     try:
-        return template_preview(template, lambda s, v: catalog.load_version_dict(db, s, v), data.framework, profile)
+        return template_preview(template, lambda s, v: catalog.load_version_dict(db, s, v), data.framework, profile,
+                                api_base=api_base(request))
     except (CodegenError, ValueError) as exc:
         raise HTTPException(422, str(exc)) from exc
 
@@ -57,14 +58,14 @@ def get(slug: str, db: DB, viewer: OptionalUser):
 
 
 @router.get("/{slug}/preview", response_model=PreviewOut)
-def preview(slug: str, db: DB, viewer: OptionalUser, response: Response, version: str | None = None,
+def preview(slug: str, request: Request, db: DB, viewer: OptionalUser, response: Response, version: str | None = None,
             framework: Literal["react", "vue"] = "react"):
     """The template filled with a sample profile, for the gallery."""
     tpl = catalog.get_template(db, slug, viewer)
     tv = catalog.template_version(db, tpl, version)
     try:
         out = template_preview({"slug": tpl.slug, "version": tv.version, "sections": tv.sections, "tokens": tv.tokens},
-                               lambda s, v: catalog.load_version_dict(db, s, v), framework)
+                               lambda s, v: catalog.load_version_dict(db, s, v), framework, api_base=api_base(request))
     except (CodegenError, ValueError) as exc:
         raise HTTPException(422, str(exc)) from exc
     response.headers["Cache-Control"] = "public, max-age=300"
