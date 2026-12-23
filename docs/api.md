@@ -53,6 +53,9 @@ curl -s "$API/api/leaderboard/components?period=week"
 | components | `PUT` | `/api/components/{slug}/star` | Star |
 | components | `DELETE` | `/api/components/{slug}/star` | Unstar |
 | components | `PUT` | `/api/components/{slug}/status` | Maintainers mark reviewed components official, or hide flagged ones. |
+| moderation | `POST` | `/api/components/{slug}/reports` | Report a component (`malicious`, `broken`, `copyright`, `spam`, `other`). One per person; reporting again updates it. Not your own. |
+| moderation | `GET` | `/api/moderation/queue` | Maintainers: components with open reports, and the most-used community components as Official candidates. |
+| moderation | `POST` | `/api/moderation/reports/{report_id}/resolve` | Maintainers: resolve or dismiss a report, optionally setting the component's status in the same step. |
 | templates | `GET` | `/api/templates` | List Templates |
 | templates | `POST` | `/api/templates` | Create |
 | templates | `GET` | `/api/templates/{slug}` | Get |

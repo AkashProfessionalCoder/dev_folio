@@ -8,6 +8,7 @@ import Landing from "./pages/Landing";
 const Login = lazy(() => import("./pages/Auth").then((m) => ({ default: m.Login })));
 const Register = lazy(() => import("./pages/Auth").then((m) => ({ default: m.Register })));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Moderation = lazy(() => import("./pages/Moderation"));
 const Templates = lazy(() => import("./pages/Templates"));
 const TemplateDetail = lazy(() => import("./pages/TemplateDetail"));
 const TemplateComposer = lazy(() => import("./pages/TemplateComposer"));
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="components/:slug/new-version" element={<RequireAuth><ComponentEditor /></RequireAuth>} />
           <Route path="leaderboard" element={<Leaderboard />} />
           <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+          <Route path="moderation" element={<RequireAuth><Moderation /></RequireAuth>} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route element={<Layout bare />}>

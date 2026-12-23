@@ -17,6 +17,8 @@ Use these words the same way in code, docs and the interface.
 | **Portfolio** | A user's site: a template version plus the user's overrides and an export target. |
 | **Overrides** | Per-portfolio changes: section order, hidden sections, prop values, tokens and SEO text. |
 | **Target** | The framework of the generated project: `react-vite`, `nextjs` or `vue-vite`. |
+| **Report** | Someone's note that a component is harmful, broken, copied or spam. Enough open reports hide it from listings (status `flagged`) until a maintainer decides. |
+| **Maintainer** | A user with the `admin` role: reviews reports and marks components Official. Made with `cli make-admin`. |
 | **Asset** | An uploaded image, referenced as `asset://<id>`. Previews load it from the API; exports copy it to `public/media/`. |
 | **Manifest** | The self-contained JSON that describes exactly what to generate: resolved props, pinned code, tokens, SEO. |
 | **Codegen** | The code generator: manifest in, project files out. Pure, no database or network. |

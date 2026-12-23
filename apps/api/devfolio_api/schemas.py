@@ -88,6 +88,52 @@ class ProfileOut(BaseModel):
     updated_at: datetime | None = None
 
 
+ReportReason = Literal["malicious", "broken", "copyright", "spam", "other"]
+
+
+class ReportIn(BaseModel):
+    reason: ReportReason
+    details: str = Field(default="", max_length=1000)
+
+
+class ReportOut(BaseModel):
+    id: uuid.UUID
+    reason: ReportReason
+    details: str
+    status: str
+    created_at: datetime
+
+
+class QueueReport(BaseModel):
+    id: uuid.UUID
+    reason: ReportReason
+    details: str
+    reporter: str
+    created_at: datetime
+
+
+class QueueItem(BaseModel):
+    slug: str
+    name: str
+    author: str
+    status: str
+    latest_version: str
+    warnings: list[str] = Field(description="Static scan warnings on the latest version")
+    open_reports: list[QueueReport]
+
+
+class ModerationQueue(BaseModel):
+    reported: list[QueueItem] = Field(description="Components with open reports, most reported first")
+    candidates: list[QueueItem] = Field(description="Community components most used in the last 30 days, for an Official review")
+
+
+class ResolveIn(BaseModel):
+    action: Literal["resolve", "dismiss"]
+    note: str = Field(default="", max_length=1000)
+    component_status: Literal["community", "official", "flagged"] | None = Field(
+        default=None, description="Optionally set the component's status in the same step")
+
+
 class GitHubImportIn(BaseModel):
     username: str = Field(min_length=1, max_length=39, description="A public GitHub username")
     max_projects: int = Field(default=6, ge=1, le=12)

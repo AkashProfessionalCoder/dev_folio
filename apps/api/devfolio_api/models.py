@@ -260,3 +260,32 @@ class Asset(TimestampMixin, Base):
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     # Deferred so listing assets never loads the bytes.
     data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, deferred=True)
+
+
+class ComponentReport(Base):
+    """Someone's report that a component is harmful, broken, copied or spam.
+
+    One per person per component (reporting again updates it). Reports from enough
+    different people hide the component from listings until a maintainer looks;
+    portfolios that already use it keep working because their versions are pinned.
+    """
+    __tablename__ = "component_reports"
+    __table_args__ = (
+        UniqueConstraint("component_id", "reporter_id"),
+        # The maintainer queue: open reports, oldest first.
+        Index("ix_component_reports_queue", "status", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_id)
+    component_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("components.id", ondelete="CASCADE"), nullable=False)
+    reporter_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    reason: Mapped[str] = mapped_column(String(20), nullable=False)
+    details: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="open", nullable=False)  # open | resolved | dismissed
+    resolution_note: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    resolved_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    component: Mapped[Component] = relationship()
+    reporter: Mapped[User] = relationship(foreign_keys=[reporter_id])

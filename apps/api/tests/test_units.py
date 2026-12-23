@@ -53,3 +53,10 @@ def test_workflow_targets_the_right_folder():
     assert "path: out" in pages_workflow("nextjs")
     assert "path: dist" in pages_workflow("vue-vite")
     assert "${{ github.event.repository.name }}" in pages_workflow("react-vite")
+
+
+def test_scan_ignores_a_vue_components_own_script_block():
+    sfc = '<script setup>\nconst props = defineProps({ name: String })\n</script>\n\n<template><p>{{ name }}</p></template>\n'
+    assert scan_files([{"path": "Hello.vue", "content": sfc}]) == []
+    injected = '<template><div v-once>{{ x }}</div></template>\n<script setup>\nconst s = "<script src=x>"\n</script>\n'
+    assert [f["code"] for f in scan_files([{"path": "Bad.vue", "content": injected}])] == ["script-tag"]

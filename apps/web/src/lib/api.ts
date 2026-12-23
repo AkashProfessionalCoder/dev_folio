@@ -4,6 +4,8 @@
  */
 import type {
   Asset,
+  QueueItem,
+  ReportReason,
   ComponentDetail,
   ComponentVersion,
   ComponentSummary,
@@ -158,6 +160,15 @@ export const api = {
     `${BASE}/api/portfolios/${id}${number ? `/releases/${number}` : ""}/export${qs({ target })}`,
 
   // leaderboard
+  // Reports and moderation
+  report: (slug: string, reason: ReportReason, details: string) =>
+    request<{ id: string; status: string }>("POST", `/api/components/${slug}/reports`, { reason, details }),
+  moderationQueue: () => get<{ reported: QueueItem[]; candidates: QueueItem[] }>("/api/moderation/queue"),
+  resolveReport: (id: string, body: { action: "resolve" | "dismiss"; note?: string; component_status?: "community" | "official" | "flagged" }) =>
+    request<void>("POST", `/api/moderation/reports/${id}/resolve`, body),
+  setComponentStatus: (slug: string, value: "community" | "official" | "flagged") =>
+    request<void>("PUT", `/api/components/${slug}/status?value=${value}`),
+
   // Images
   assets: () => get<Asset[]>("/api/assets"),
   uploadAsset: (file: File) => upload<Asset>("/api/assets", file),

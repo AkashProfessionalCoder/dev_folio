@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { LivePreview } from "@/components/Preview";
+import { ReportForm } from "@/components/ReportForm";
 import { Badge, Button, ErrorNote, Spinner, Tabs } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useMe, usePageMeta, useToast } from "@/lib/hooks";
@@ -17,6 +18,7 @@ export default function ComponentDetail() {
   const detail = useQuery({ queryKey: ["component", slug], queryFn: () => api.component(slug) });
   const [framework, setFramework] = useState<Framework>("react");
   const [file, setFile] = useState(0);
+  const [reporting, setReporting] = useState(false);
   const preview = useQuery({
     queryKey: ["component-preview", slug, framework, detail.data?.latest_version],
     queryFn: () => api.componentPreview(slug, framework, detail.data?.latest_version ?? undefined),
@@ -63,9 +65,11 @@ export default function ComponentDetail() {
           {me && <Button onClick={() => star.mutate(!c.starred_by_me)} loading={star.isPending}>{c.starred_by_me ? "★ Starred" : "☆ Star"}</Button>}
           {me && !isAuthor && <Button onClick={() => fork.mutate()} loading={fork.isPending}>Fork</Button>}
           {isAuthor && <Link className="btn btn--primary" to={`/components/${slug}/new-version`}>Publish a new version</Link>}
+          {me && !isAuthor && <Button variant="ghost" onClick={() => setReporting(!reporting)} aria-expanded={reporting}>Report</Button>}
         </div>
       </div>
       <ErrorNote error={fork.error} />
+      {reporting && <ReportForm slug={slug} onDone={(msg) => { setReporting(false); setToast(msg); }} />}
 
       {v && v.warnings.length > 0 && (
         <div className="alert alert--warn" style={{ marginBottom: "1rem" }}>

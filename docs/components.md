@@ -89,7 +89,19 @@ These keep the catalog consistent and every portfolio fast and accessible.
 5. Open a pull request with a screenshot or short screen recording.
 
 To change an official component, bump `version` in `component.json`; the seed adds the new version and
-existing portfolios keep the old one until their template moves to it.
+existing portfolios keep the old one until their template moves to it. If you edit a package without bumping
+the version, `make seed` prints a warning instead of changing the stored version.
+
+## Reports and the Official badge
+
+Anyone signed in can **Report** a component from its page. When `AUTO_FLAG_REPORTS` different people (3 by
+default) have open reports on a community component, it is hidden from listings and the leaderboard; it stays
+reachable by link, and portfolios that use it keep building because releases pin versions. Official components
+are never hidden automatically.
+
+Maintainers (`python -m devfolio_api.cli make-admin EMAIL`) see **Review** in the navigation: reported
+components with every report and the static scan results, and the community components with the most users in
+the last 30 days. From there they hide or restore a component and mark reviewed ones Official.
 
 ## Share a community component (no pull request)
 

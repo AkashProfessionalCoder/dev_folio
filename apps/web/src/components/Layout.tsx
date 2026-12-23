@@ -44,6 +44,7 @@ export function Layout({ bare = false }: { bare?: boolean }) {
           <NavLink className="nav__link" to="/components">Components</NavLink>
           <NavLink className="nav__link" to="/leaderboard">Leaderboard</NavLink>
           {me && <NavLink className="nav__link" to="/dashboard">My portfolios</NavLink>}
+          {me?.role === "admin" && <NavLink className="nav__link" to="/moderation">Review</NavLink>}
         </nav>
         <div className="header__end">
           {me ? (

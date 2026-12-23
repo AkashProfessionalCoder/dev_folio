@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     # Upper bound on what a single component version may carry, to keep releases small.
     max_component_bytes: int = 200_000
     # Uploaded images: size of one file, and everything one user may store.
+    # Open reports from this many different people hide a component until a maintainer reviews it. 0 = never.
+    auto_flag_reports: int = 3
     max_asset_bytes: int = 2_000_000
     max_asset_bytes_per_user: int = 25_000_000
     # Public URL of this API, used for image URLs in previews. Empty = the request's own host.

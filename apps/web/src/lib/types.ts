@@ -198,3 +198,15 @@ export interface Asset {
   size: number;
   created_at: string;
 }
+
+export type ReportReason = "malicious" | "broken" | "copyright" | "spam" | "other";
+
+export interface QueueItem {
+  slug: string;
+  name: string;
+  author: string;
+  status: string;
+  latest_version: string;
+  warnings: string[];
+  open_reports: { id: string; reason: ReportReason; details: string; reporter: string; created_at: string }[];
+}

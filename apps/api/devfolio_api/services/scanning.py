@@ -7,6 +7,9 @@ maintainers have read by hand.
 """
 import re
 
+# A Vue single-file component's own <script setup> block is not a script tag in the page.
+_VUE_SFC_SCRIPT = re.compile(r"(?m)^<script\b[^>]*>")
+
 _CHECKS: list[tuple[str, re.Pattern[str], str]] = [
     ("network", re.compile(r"\b(fetch|XMLHttpRequest|WebSocket|EventSource|navigator\.sendBeacon)\b"),
      "makes network requests"),
@@ -26,8 +29,10 @@ def scan_files(files: list[dict]) -> list[dict]:
     findings: list[dict] = []
     for f in files:
         content = f.get("content", "")
+        path = f.get("path", "")
         for code, pattern, message in _CHECKS:
-            if pattern.search(content):
+            text = _VUE_SFC_SCRIPT.sub("", content) if code == "script-tag" and path.endswith(".vue") else content
+            if pattern.search(text):
                 findings.append({"code": code, "message": message, "file": f.get("path", "")})
     return findings
 
