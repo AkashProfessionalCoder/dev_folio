@@ -10,6 +10,7 @@ const Register = lazy(() => import("./pages/Auth").then((m) => ({ default: m.Reg
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Templates = lazy(() => import("./pages/Templates"));
 const TemplateDetail = lazy(() => import("./pages/TemplateDetail"));
+const TemplateComposer = lazy(() => import("./pages/TemplateComposer"));
 const Components = lazy(() => import("./pages/Components"));
 const ComponentDetail = lazy(() => import("./pages/ComponentDetail"));
 const ComponentEditor = lazy(() => import("./pages/ComponentEditor"));
@@ -26,7 +27,9 @@ export default function App() {
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
           <Route path="templates" element={<Templates />} />
+          <Route path="templates/new" element={<RequireAuth><TemplateComposer /></RequireAuth>} />
           <Route path="templates/:slug" element={<TemplateDetail />} />
+          <Route path="templates/:slug/new-version" element={<RequireAuth><TemplateComposer /></RequireAuth>} />
           <Route path="components" element={<Components />} />
           <Route path="components/new" element={<RequireAuth><ComponentEditor /></RequireAuth>} />
           <Route path="components/:slug" element={<ComponentDetail />} />

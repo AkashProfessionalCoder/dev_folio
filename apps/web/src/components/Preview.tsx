@@ -8,7 +8,7 @@
  * the builder's page or its session.
  */
 import { SandpackCodeEditor, SandpackLayout, SandpackPreview, SandpackProvider, useSandpack } from "@codesandbox/sandpack-react";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Preview as PreviewData } from "@/lib/types";
 
 const TOOLING = new Set(["vite", "@vitejs/plugin-react", "@vitejs/plugin-vue", "tailwindcss", "@tailwindcss/vite", "@tailwindcss/postcss", "typescript", "@types/react", "@types/node"]);
@@ -57,7 +57,7 @@ export function LivePreview({ preview, device = "desktop", editable, onFilesChan
   const key = useMemo(() => hashFiles(setup.files) + setup.template, [setup]);
   return (
     <div className={editable ? "code-shell" : "preview-shell"} style={{ height }}>
-      <div className={`device device--${device}`} style={editable ? { background: "transparent", border: 0 } : undefined}>
+      <div className={`device device--${device}`} data-preview-root style={editable ? { background: "transparent", border: 0 } : undefined}>
         <SandpackProvider
           key={key}
           template={setup.template}
@@ -71,8 +71,35 @@ export function LivePreview({ preview, device = "desktop", editable, onFilesChan
             <SandpackPreview showOpenInCodeSandbox={false} showRefreshButton style={{ height: editable ? (typeof height === "number" ? height : 560) : "100%" }} />
           </SandpackLayout>
           {onFilesChange && <FileReporter onChange={onFilesChange} />}
+          <Watchdog />
         </SandpackProvider>
       </div>
+    </div>
+  );
+}
+
+/**
+ * If the bundler never answers (blocked network, offline, extension), say so instead of
+ * leaving an empty box. The export and publish paths don't depend on the preview.
+ */
+function Watchdog() {
+  const { listen } = useSandpack();
+  const [state, setState] = useState<"waiting" | "ok" | "slow">("waiting");
+  useEffect(() => {
+    const stop = listen((msg) => {
+      if (msg.type === "done" || msg.type === "success") setState("ok");
+    });
+    const id = setTimeout(() => setState((s) => (s === "waiting" ? "slow" : s)), 25_000);
+    return () => {
+      stop();
+      clearTimeout(id);
+    };
+  }, [listen]);
+  if (state !== "slow") return null;
+  return (
+    <div className="alert alert--warn" role="status" style={{ position: "absolute", left: 16, right: 16, bottom: 16 }}>
+      The live preview is taking a long time to start. It runs on CodeSandbox's open source bundler, which your
+      network may block. Your work is saved, and download and publish still work.
     </div>
   );
 }

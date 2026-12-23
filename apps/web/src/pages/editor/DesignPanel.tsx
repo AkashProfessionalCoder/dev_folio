@@ -4,12 +4,12 @@ import { Button, ErrorNote, Field, Input, Select } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Overrides, Portfolio, Template, Tokens } from "@/lib/types";
 
-const COLOR_LABELS: Record<string, string> = {
+export const COLOR_LABELS: Record<string, string> = {
   bg: "Background", surface: "Cards", text: "Text", muted: "Quiet text", accent: "Accent", "accent-2": "Second accent", border: "Lines",
 };
 
 /** Curated pairs; each loads from Google Fonts with one stylesheet. */
-const FONT_PAIRS = [
+export const FONT_PAIRS = [
   { label: "Template default", heading: "", body: "", href: "" },
   { label: "Inter Tight + Inter", heading: "'Inter Tight', 'Inter', sans-serif", body: "'Inter', sans-serif", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@700;800&display=swap" },
   { label: "Fraunces + Inter", heading: "'Fraunces', Georgia, serif", body: "'Inter', sans-serif", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" },

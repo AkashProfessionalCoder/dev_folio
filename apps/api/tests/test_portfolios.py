@@ -236,3 +236,16 @@ def test_leaderboard_counts_real_use_and_ignores_self_use(client, user, other_cl
     entry = next(e for e in board.json()["entries"] if e["slug"] == "hello-card")
     assert (entry["uses"], entry["stars"], entry["forks"], entry["score"]) == (1, 1, 1, 3 + 1 + 2)
     assert entry["rank"] == 1
+
+
+def test_template_composer_preview_and_save(client, user):
+    body = {"sections": [{"id": "hero", "component": "aurora-hero", "version": "1.0.0", "props": {"ctaLabel": "Hi"}},
+                         {"id": "work", "component": "project-grid", "version": "1.0.0"}],
+            "tokens": {"colors": {"accent": "#ff00aa"}, "motion": "none"}}
+    files = client.post("/api/templates/preview", json=body).json()["files"]
+    assert "--df-color-accent: #ff00aa;" in files["src/styles/theme.css"]
+    assert 'data-motion="none"' in files["index.html"]
+    saved = client.post("/api/templates", json={"slug": "my-theme", "name": "My theme", "version": {"version": "1.0.0", **body}})
+    assert saved.status_code == 201 and saved.json()["status"] == "community"
+    bad = {**body, "sections": [{"id": "x", "component": "nope", "version": "1.0.0"}]}
+    assert client.post("/api/templates/preview", json=bad).status_code == 422

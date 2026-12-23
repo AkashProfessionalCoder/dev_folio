@@ -13,6 +13,7 @@ import type {
   Preview,
   Release,
   ResumeProfile,
+  SectionRef,
   Target,
   Template,
   Tokens,
@@ -110,6 +111,9 @@ export const api = {
   template: (slug: string) => get<Template>(`/api/templates/${slug}`),
   templatePreview: (slug: string, framework = "react") => get<Preview>(`/api/templates/${slug}/preview${qs({ framework })}`),
   createTemplate: (body: unknown) => request<Template>("POST", "/api/templates", body),
+  addTemplateVersion: (slug: string, body: unknown) => request<Template>("POST", `/api/templates/${slug}/versions`, body),
+  previewTemplate: (body: { sections: SectionRef[]; tokens: Tokens; framework?: string }) =>
+    request<Preview>("POST", "/api/templates/preview", body),
 
   // portfolios
   portfolios: () => get<Portfolio[]>("/api/portfolios"),

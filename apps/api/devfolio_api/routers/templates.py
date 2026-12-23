@@ -7,10 +7,10 @@ from sqlalchemy.orm import selectinload
 
 from ..deps import DB, CurrentUser, OptionalUser
 from ..models import Template
-from ..schemas import ForkIn, PreviewOut, TemplateIn, TemplateOut, TemplateVersionIn
+from ..schemas import ForkIn, PreviewOut, TemplateIn, TemplateOut, TemplatePreviewIn, TemplateVersionIn
 from ..services import catalog
 from ..services.codegen import CodegenError
-from ..services.preview import template_preview
+from ..services.preview import SAMPLE_PROFILE, template_preview
 
 router = APIRouter(prefix="/api/templates", tags=["templates"])
 
@@ -37,6 +37,18 @@ def create(data: TemplateIn, user: CurrentUser, db: DB):
     tpl = catalog.create_template(db, user, data)
     db.commit()
     return _out(db, tpl)
+
+
+@router.post("/preview", response_model=PreviewOut)
+def preview_unsaved(data: TemplatePreviewIn, user: CurrentUser, db: DB):
+    """Preview a template being composed, filled with the author's own profile (or the sample one)."""
+    profile = user.profile.data if user.profile and user.profile.data.get("basics", {}).get("summary") else SAMPLE_PROFILE
+    template = {"slug": "draft", "version": "0.0.0", "sections": [s.model_dump() for s in data.sections],
+                "tokens": data.tokens.model_dump(exclude_none=True)}
+    try:
+        return template_preview(template, lambda s, v: catalog.load_version_dict(db, s, v), data.framework, profile)
+    except (CodegenError, ValueError) as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @router.get("/{slug}", response_model=TemplateOut)

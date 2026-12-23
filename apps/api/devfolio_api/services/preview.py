@@ -33,10 +33,10 @@ def component_preview(framework: str, implementation: dict, props: dict, tokens:
             "dependencies": {**project.dependencies, **project.dev_dependencies}, "warnings": project.warnings}
 
 
-def template_preview(template: dict, load_version, framework: str = "react") -> dict:
+def template_preview(template: dict, load_version, framework: str = "react", profile: dict | None = None) -> dict:
     manifest = build_manifest(
         portfolio={"name": "Preview", "slug": "preview", "owner": "demo", "overrides": {}},
-        template=template, profile=SAMPLE_PROFILE, load_version=load_version, target=_TARGET[framework],
+        template=template, profile=profile or SAMPLE_PROFILE, load_version=load_version, target=_TARGET[framework],
     )
     project = generate(manifest, _TARGET[framework])
     return {"target": project.target, "files": project.files,

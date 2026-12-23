@@ -24,7 +24,11 @@ export default function TemplateDetail() {
           <div className="row"><h1 style={{ margin: 0 }}>{t.name}</h1>{t.status === "official" && <Badge tone="accent">Official</Badge>}</div>
           <p className="muted" style={{ marginTop: "0.5rem", maxWidth: "46rem" }}>{t.description}</p>
         </div>
-        <Link className="btn btn--primary" to={me ? "/dashboard" : "/register"}>Use this template</Link>
+        <div className="row">
+          {me && me.username === t.author.username && <Link className="btn" to={`/templates/${t.slug}/new-version`}>New version</Link>}
+          {me && <Link className="btn" to={`/templates/new?from=${t.slug}`}>Remix in the composer</Link>}
+          <Link className="btn btn--primary" to={me ? "/dashboard" : "/register"}>Use this template</Link>
+        </div>
       </div>
       <div className="row row--between" style={{ marginBottom: "0.75rem" }}>
         <span className="faint">Preview with a sample profile</span>

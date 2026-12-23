@@ -468,4 +468,12 @@ class ComponentPreviewIn(BaseModel):
     tokens: Tokens = Field(default_factory=Tokens)
 
 
+class TemplatePreviewIn(BaseModel):
+    """Preview a template that isn't saved yet (the template composer)."""
+
+    sections: list[SectionRef] = Field(min_length=1, max_length=40)
+    tokens: Tokens = Field(default_factory=Tokens)
+    framework: Framework = "react"
+
+
 PropDef.model_rebuild()
