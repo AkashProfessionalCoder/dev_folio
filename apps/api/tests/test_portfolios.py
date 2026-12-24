@@ -292,3 +292,11 @@ def test_portfolio_names_are_trimmed_and_required(client, user):
 def test_new_profile_does_not_publish_the_sign_in_email(client, user):
     basics = client.get("/api/profile").json()["data"]["basics"]
     assert "email" not in basics
+
+
+def test_hiding_a_section_removes_its_nav_link(client, user):
+    p = make_portfolio(client)
+    client.patch(f"/api/portfolios/{p['id']}", json={"overrides": {"hidden": ["about"]}})
+    files = client.get(f"/api/portfolios/{p['id']}/preview").json()["files"]
+    nav = next(s for s in json.loads(files["src/content.json"])["sections"] if s["id"] == "nav")
+    assert "#about" not in json.dumps(nav) and "#projects" in json.dumps(nav)

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { ComponentSummary, Template } from "@/lib/types";
+import { plural } from "@/lib/hooks";
 import { Badge } from "./ui";
 
 export function TemplateSwatch({ template, height = 150 }: { template: Template; height?: number }) {
@@ -23,7 +24,7 @@ export function TemplateCard({ template, selected, onSelect, to }: { template: T
           {template.status === "official" && <Badge tone="accent">Official</Badge>}
         </div>
         <p className="muted">{template.description}</p>
-        <span className="faint" style={{ fontSize: "0.8rem" }}>{template.latest?.sections.length ?? 0} sections · v{template.latest?.version}</span>
+        <span className="faint" style={{ fontSize: "0.8rem" }}>{plural(template.latest?.sections.length ?? 0, "section")} · v{template.latest?.version}</span>
       </div>
     </>
   );
@@ -44,6 +45,7 @@ export function ComponentCard({ component }: { component: ComponentSummary }) {
       <div className="comp-card__title">
         <h3>{component.name}</h3>
         {component.status === "official" && <Badge tone="accent">Official</Badge>}
+        {component.visibility === "private" && <Badge>Private</Badge>}
       </div>
       <p>{component.description || "No description yet."}</p>
       <div className="row" style={{ gap: "0.35rem" }}>
@@ -52,7 +54,7 @@ export function ComponentCard({ component }: { component: ComponentSummary }) {
       </div>
       <div className="comp-card__meta">
         <span>@{component.author.username}</span>
-        <span title="Used in published portfolios">▲ {component.uses} uses</span>
+        <span title="Used in published portfolios">▲ {plural(component.uses, "use")}</span>
         <span>★ {component.stars}</span>
         {component.latest_version && <span className="mono">v{component.latest_version}</span>}
       </div>

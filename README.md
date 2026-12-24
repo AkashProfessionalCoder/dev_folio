@@ -44,6 +44,15 @@ make web                # http://localhost:5173  (sign in: demo@example.com / de
 
 `make help` lists every command. `make test`, `make check`, `make exports` and `make a11y` are the checks CI runs.
 
+## What runs where
+
+Everything is free to use, and nothing you export depends on Devfolio. One part of the builder runs on someone
+else's servers: the **live preview** uses [Sandpack](https://sandpack.codesandbox.io), CodeSandbox's open source
+in-browser bundler, which by default loads from CodeSandbox's hosting. If that is blocked or offline, the preview
+says so after a few seconds, and download and publish still work. To avoid the dependency, host the bundler
+yourself ([how](docs/architecture.md#previews-and-the-sandpack-bundler)). Publishing uses GitHub, with your own
+token, and GitHub Pages hosts the published site.
+
 ## Self-host with Docker
 
 ```bash

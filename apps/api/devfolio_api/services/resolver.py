@@ -180,6 +180,37 @@ def effective_sections(template_sections: list[dict], overrides: dict) -> list[d
     return out[:at] + added + out[at:]
 
 
+def clean_profile(profile: dict) -> dict:
+    """Drop entries that would render as empty UI: a link without a URL, a list row with nothing filled in."""
+    def filled(item: Any) -> bool:
+        if isinstance(item, dict):
+            return any(filled(v) for v in item.values())
+        if isinstance(item, list):
+            return any(filled(v) for v in item)
+        return item not in (None, "")
+
+    out = {}
+    for key, value in (profile or {}).items():
+        if isinstance(value, list):
+            value = [v for v in value if filled(v)]
+        out[key] = value
+    basics = dict(out.get("basics") or {})
+    if isinstance(basics.get("profiles"), list):
+        basics["profiles"] = [p for p in basics["profiles"] if isinstance(p, dict) and str(p.get("url") or "").strip()]
+    if basics:
+        out["basics"] = basics
+    return out
+
+
+def drop_dead_anchors(props: dict, visible: set[str]) -> dict:
+    """Remove list items that link to a section on this page that isn't shown (a nav link to a hidden section)."""
+    def keep(item: Any) -> bool:
+        href = item.get("href") if isinstance(item, dict) else None
+        return not (isinstance(href, str) and href.startswith("#") and len(href) > 1 and href[1:] not in visible)
+
+    return {k: [v for v in val if keep(v)] if isinstance(val, list) else val for k, val in props.items()}
+
+
 VersionLoader = Callable[[str, str], dict | None]
 """(component_slug, version) -> {"component": {...}, "version": {...}} or None"""
 
@@ -199,6 +230,7 @@ def build_manifest(
     template:  {"slug", "version", "sections", "tokens"}
     """
     overrides = portfolio.get("overrides") or {}
+    profile = clean_profile(profile)
     sections_out = []
     sections = effective_sections(template["sections"], overrides)
     for section in order_sections(sections, overrides.get("order", []), overrides.get("hidden", [])):
@@ -241,5 +273,6 @@ def build_manifest(
         "tokens": merge_tokens(template.get("tokens"), overrides.get("tokens")),
         # Script URLs are blanked here whatever their source: profile, template props or overrides.
         "seo": strip_unsafe(build_seo(profile, meta)),
-        "sections": [{**s, "props": strip_unsafe(s["props"])} for s in sections_out],
+        "sections": [{**s, "props": strip_unsafe(drop_dead_anchors(s["props"], {x["id"] for x in sections_out}))}
+                     for s in sections_out],
     }

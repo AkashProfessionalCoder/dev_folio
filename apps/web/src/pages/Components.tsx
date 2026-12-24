@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ComponentCard } from "@/components/Cards";
 import { Button, Empty, Input, Select, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
-import { useDebounced, useMe, usePageMeta } from "@/lib/hooks";
+import { useDebounced, useMe, usePageMeta, plural } from "@/lib/hooks";
 
 const PAGE = 24;
 
@@ -16,11 +16,12 @@ export default function Components() {
   const query = useDebounced(q, 300);
   const sort = params.get("sort") ?? "popular";
   const framework = params.get("framework") ?? "";
+  const mine = params.get("mine") === "1" && Boolean(me);
   const [page, setPage] = useState(0);
 
   const list = useQuery({
-    queryKey: ["components", query, sort, framework, page],
-    queryFn: () => api.components({ q: query, sort, framework, limit: PAGE, offset: page * PAGE }),
+    queryKey: ["components", query, sort, framework, page, mine],
+    queryFn: () => api.components({ q: query, sort, framework, mine: mine || undefined, limit: PAGE, offset: page * PAGE }),
     placeholderData: (prev) => prev,
   });
 
@@ -46,6 +47,14 @@ export default function Components() {
           <label className="sr-only" htmlFor="search">Search components</label>
           <Input id="search" type="search" placeholder="Search hero, timeline, cards…" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
         </div>
+        {me && (
+          <>
+            <label className="sr-only" htmlFor="whose">Whose components</label>
+            <Select id="whose" value={mine ? "1" : ""} onChange={(e) => setParam("mine", e.target.value)} style={{ width: "auto" }}>
+              <option value="">Everyone's</option><option value="1">Mine, including private</option>
+            </Select>
+          </>
+        )}
         <label className="sr-only" htmlFor="fw">Framework</label>
         <Select id="fw" value={framework} onChange={(e) => setParam("framework", e.target.value)} style={{ width: "auto" }}>
           <option value="">All frameworks</option><option value="react">React</option><option value="vue">Vue</option>
@@ -59,7 +68,7 @@ export default function Components() {
         <Spinner />
       ) : list.data?.items.length ? (
         <>
-          <h2 className="faint" style={{ fontSize: "0.85rem", fontFamily: "inherit", fontWeight: 400, letterSpacing: 0 }}>{list.data.total} components</h2>
+          <h2 className="faint" style={{ fontSize: "0.85rem", fontFamily: "inherit", fontWeight: 400, letterSpacing: 0 }}>{plural(list.data.total, "component")}</h2>
           <div className="grid">{list.data.items.map((c) => <ComponentCard key={c.slug} component={c} />)}</div>
           {list.data.total > PAGE && (
             <div className="row" style={{ justifyContent: "center", marginTop: "1.5rem" }}>

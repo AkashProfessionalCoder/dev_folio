@@ -1,4 +1,5 @@
 /** Template choice and design tokens: colors, fonts, corner radius and motion. */
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button, ErrorNote, Field, Input, Select } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -35,16 +36,38 @@ export function DesignPanel({ portfolio, template, overrides, onChange, onTempla
     onSuccess: onTemplateChange,
   });
   const pair = FONT_PAIRS.find((f) => f.heading && f.heading === mine.fonts?.heading) ?? FONT_PAIRS[0];
+  // Switching templates with custom colours or fonts asks whether to keep them (test report L7).
+  const [pending, setPending] = useState<string | null>(null);
+  const customDesign = Boolean(Object.keys(mine.colors ?? {}).length || mine.fonts?.heading || mine.fonts?.body || mine.fonts_href);
+  const pendingName = templates.data?.find((t) => t.slug === pending)?.name ?? pending;
+  const choose = (slug: string) => (customDesign ? setPending(slug) : switchTemplate.mutate(slug));
+  const finish = (keep: boolean) => {
+    if (!pending) return;
+    if (!keep) setTokens({ ...(mine.radius ? { radius: mine.radius } : {}), ...(mine.motion ? { motion: mine.motion } : {}) });
+    switchTemplate.mutate(pending);
+    setPending(null);
+  };
 
   return (
     <div className="stack">
       <Field label="Template" hint="Switching keeps your profile and section edits that still apply.">
         {(id) => (
-          <Select id={id} value={portfolio.template} onChange={(e) => switchTemplate.mutate(e.target.value)} disabled={switchTemplate.isPending}>
+          <Select id={id} value={portfolio.template} onChange={(e) => e.target.value !== portfolio.template && choose(e.target.value)}
+            disabled={switchTemplate.isPending || pending !== null}>
             {templates.data?.map((t) => <option key={t.slug} value={t.slug}>{t.name}</option>)}
           </Select>
         )}
       </Field>
+      {pending && (
+        <div className="alert stack stack--sm" role="group" aria-label="Keep your colours and fonts?">
+          <span style={{ fontSize: "0.88rem" }}>You've changed this site's colours or fonts. Keep them on {pendingName}, or use {pendingName}'s own design?</span>
+          <div className="row">
+            <Button size="sm" variant="primary" onClick={() => finish(false)}>Use {pendingName}'s design</Button>
+            <Button size="sm" onClick={() => finish(true)}>Keep mine</Button>
+            <Button size="sm" variant="ghost" onClick={() => setPending(null)}>Cancel</Button>
+          </div>
+        </div>
+      )}
       <ErrorNote error={switchTemplate.error} />
 
       <fieldset className="stack stack--sm" style={{ border: 0, padding: 0, margin: 0 }}>

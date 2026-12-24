@@ -218,6 +218,9 @@ def fork(slug: str, data: ForkIn, user: CurrentUser, db: DB):
 @router.put("/{slug}/star", status_code=204)
 def star(slug: str, user: CurrentUser, db: DB):
     comp = catalog.get_component(db, slug, user)
+    if comp.author_id == user.id:
+        # Same rule as uses on the leaderboard: an author's own vote doesn't count.
+        raise HTTPException(422, "You can't star your own component")
     exists = db.get(ComponentStar, (user.id, comp.id))
     if not exists:
         db.add(ComponentStar(user_id=user.id, component_id=comp.id))

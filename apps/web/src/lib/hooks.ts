@@ -48,3 +48,8 @@ export function useToast(): [string | null, (msg: string) => void] {
 export function slugify(value: string): string {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 }
+
+/** "1 component", "3 components". Pass the plural when it isn't just an added "s". */
+export function plural(count: number, one: string, many = `${one}s`): string {
+  return `${count} ${count === 1 ? one : many}`;
+}

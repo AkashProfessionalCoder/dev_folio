@@ -32,7 +32,7 @@ export default function Landing() {
           <Link className="btn btn--lg" to="/templates">Browse templates</Link>
         </div>
         <div className="hero__proof">
-          <span>✓ Real source code</span><span>✓ Deploys to GitHub Pages</span><span>✓ No AI or paid services needed</span>
+          <span>✓ Real source code</span><span>✓ Deploys to GitHub Pages</span><span>✓ No AI or paid services needed</span><span>✓ Your site needs nothing from us after export</span>
         </div>
       </section>
 

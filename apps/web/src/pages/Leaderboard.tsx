@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Empty, Spinner, Tabs } from "@/components/ui";
 import { api } from "@/lib/api";
-import { usePageMeta } from "@/lib/hooks";
+import { usePageMeta, plural } from "@/lib/hooks";
 
 type Period = "week" | "month" | "all";
 
@@ -35,7 +35,7 @@ export default function Leaderboard() {
                     <Link to={`/components/${e.slug}`}><strong>{e.name}</strong></Link>
                     <strong>{e.score} pts</strong>
                   </div>
-                  <span className="faint" style={{ fontSize: "0.85rem" }}>@{e.author.username} · {e.uses} uses · {e.forks} forks · {e.stars} stars</span>
+                  <span className="faint" style={{ fontSize: "0.85rem" }}>@{e.author.username} · {plural(e.uses, "use")} · {plural(e.forks, "fork")} · {plural(e.stars, "star")}</span>
                   <div className="score-bar" aria-hidden="true"><span style={{ width: `${(e.score / top) * 100}%` }} /></div>
                 </div>
               </li>

@@ -105,3 +105,20 @@ def test_bad_dates_are_found():
     profile = {"work": [{"startDate": "2024/13"}, {"startDate": "2024-13"}, {"startDate": "2024-03", "endDate": ""},
                         {"startDate": "2023-02-29"}, {"startDate": "2024-02-29"}, {"startDate": "2020"}]}
     assert bad_dates(profile) == ["work[0].startDate", "work[1].startDate", "work[3].startDate"]
+
+
+def test_clean_profile_drops_empty_links_and_rows():
+    from devfolio_api.services.resolver import clean_profile
+    profile = {"basics": {"name": "Ada", "profiles": [{"network": "GitHub", "url": ""}, {"network": "X", "url": "https://x.com/a"}]},
+               "work": [{}, {"name": "", "highlights": []}, {"name": "Analytical Engines"}]}
+    out = clean_profile(profile)
+    assert out["basics"]["profiles"] == [{"network": "X", "url": "https://x.com/a"}]
+    assert out["work"] == [{"name": "Analytical Engines"}]
+
+
+def test_nav_links_to_hidden_sections_are_dropped():
+    from devfolio_api.services.resolver import drop_dead_anchors
+    props = {"links": [{"label": "About", "href": "#about"}, {"label": "Work", "href": "#projects"},
+                       {"label": "Blog", "href": "https://blog.example"}, {"label": "Top", "href": "#"}]}
+    out = drop_dead_anchors(props, {"projects"})
+    assert [link["label"] for link in out["links"]] == ["Work", "Blog", "Top"]

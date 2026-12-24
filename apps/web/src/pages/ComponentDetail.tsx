@@ -52,17 +52,18 @@ export default function ComponentDetail() {
           <div className="row">
             <h1 style={{ margin: 0 }}>{c.name}</h1>
             {c.status === "official" && <Badge tone="accent">Official</Badge>}
+            {c.visibility === "private" && <Badge>Private: only you can see it</Badge>}
             <Badge>v{c.latest_version}</Badge>
             <Badge>{c.license}</Badge>
           </div>
           <p className="muted" style={{ margin: "0.5rem 0 0", maxWidth: "46rem" }}>{c.description}</p>
           <p className="faint" style={{ margin: "0.35rem 0 0", fontSize: "0.88rem" }}>
-            by @{c.author.username} · {c.uses} portfolios use it · ★ {c.stars}
+            by @{c.author.username} · {c.uses === 1 ? "1 portfolio uses it" : `${c.uses} portfolios use it`} · ★ {c.stars}
             {c.forked_from && <> · forked from <Link to={`/components/${c.forked_from}`}>{c.forked_from}</Link></>}
           </p>
         </div>
         <div className="row">
-          {me && <Button onClick={() => star.mutate(!c.starred_by_me)} loading={star.isPending}>{c.starred_by_me ? "★ Starred" : "☆ Star"}</Button>}
+          {me && !isAuthor && <Button onClick={() => star.mutate(!c.starred_by_me)} loading={star.isPending}>{c.starred_by_me ? "★ Starred" : "☆ Star"}</Button>}
           {me && !isAuthor && <Button onClick={() => fork.mutate()} loading={fork.isPending}>Fork</Button>}
           {isAuthor && <Link className="btn btn--primary" to={`/components/${slug}/new-version`}>Publish a new version</Link>}
           {me && !isAuthor && <Button variant="ghost" onClick={() => setReporting(!reporting)} aria-expanded={reporting}>Report</Button>}

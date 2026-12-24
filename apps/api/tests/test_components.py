@@ -172,3 +172,10 @@ def test_unsaved_preview_requires_sign_in_and_works(client):
 def test_template_preview_uses_sample_profile(client):
     files = client.get("/api/templates/sunset/preview").json()["files"]
     assert "Ada Lovelace" in files["src/content.json"]
+
+
+def test_authors_cannot_star_their_own_component(client, user, other_client):
+    client.post("/api/components", json=simple_component())
+    assert client.put("/api/components/hello-card/star").status_code == 422
+    assert other_client.put("/api/components/hello-card/star").status_code == 204
+    assert client.get("/api/components/hello-card").json()["stars"] == 1

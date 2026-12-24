@@ -16,6 +16,9 @@ export const TARGETS: { value: Target; label: string; hint: string }[] = [
 export default function Dashboard() {
   usePageMeta("My portfolios");
   const portfolios = useQuery({ queryKey: ["portfolios"], queryFn: api.portfolios });
+  const templates = useQuery({ queryKey: ["templates"], queryFn: api.templates });
+  const templateName = (slug: string) =>
+    templates.data?.find((t) => t.slug === slug)?.name ?? slug.charAt(0).toUpperCase() + slug.slice(1);
   const [creating, setCreating] = useState(false);
 
   return (
@@ -25,7 +28,11 @@ export default function Dashboard() {
           <h1>My portfolios</h1>
           <p className="muted">Each portfolio is one site. Your profile is shared by all of them.</p>
         </div>
-        {!creating && <Button variant="primary" onClick={() => setCreating(true)}>+ New portfolio</Button>}
+        <div className="row">
+          <Link className="btn" to="/components?mine=1">My components</Link>
+          <Link className="btn" to="/components/new">Share a component</Link>
+          {!creating && <Button variant="primary" onClick={() => setCreating(true)}>+ New portfolio</Button>}
+        </div>
       </div>
       {creating && <CreatePortfolio onCancel={() => setCreating(false)} />}
       {portfolios.isLoading ? (
@@ -40,8 +47,8 @@ export default function Dashboard() {
                 <h3 style={{ margin: 0 }}>{p.name}</h3>
                 <span className="badge">{TARGETS.find((t) => t.value === p.target)?.label}</span>
               </div>
-              <span className="muted">Template: {p.template} v{p.template_version}</span>
-              <span className="faint" style={{ fontSize: "0.85rem" }}>
+              <span className="muted" style={{ display: "block" }}>{templateName(p.template)} template, v{p.template_version}</span>
+              <span className="faint" style={{ display: "block", fontSize: "0.85rem" }}>
                 {p.latest_release ? `Published v${p.latest_release}` : "Not published yet"}
                 {p.deploy_target && ` · ${p.deploy_target.repo_owner}/${p.deploy_target.repo_name}`}
               </span>
