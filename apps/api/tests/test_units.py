@@ -1,4 +1,5 @@
 import pytest
+
 """Unit tests for pure functions: no database or HTTP."""
 from devfolio_api.services.codegen.common import pages_workflow, pascal
 from devfolio_api.services.resolver import build_seo, get_path, merge_tokens, order_sections, resolve_props
