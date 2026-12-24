@@ -26,7 +26,21 @@ def test_resolve_props_priority():
 
 def test_order_sections():
     sections = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
-    assert [s["id"] for s in order_sections(sections, ["c", "zzz"], ["b"])] == ["c", "a"]
+    assert [s["id"] for s in order_sections(sections, ["c", "zzz", "a", "b"], ["b"])] == ["c", "a"]
+    # Unlisted sections go next to their template neighbour, not at the end.
+    assert [s["id"] for s in order_sections(sections, ["c", "a"], [])] == ["c", "a", "b"]
+
+
+def test_template_switch_keeps_new_sections_in_place_and_footer_last():
+    """Report H2: switching Aurora -> Terminal put stats and education after the footer."""
+    aurora_order = ["nav", "hero", "about", "projects", "experience", "skills", "contact", "footer"]
+    terminal = [{"id": i, "component": f"{i}-x"} for i in
+                ["nav", "hero", "stats", "about", "projects", "experience", "skills", "education", "contact", "footer"]]
+    ids = [s["id"] for s in order_sections(terminal, aurora_order, [])]
+    assert ids == ["nav", "hero", "stats", "about", "projects", "experience", "skills", "education", "contact", "footer"]
+    # Even if someone had moved the footer up, the template's footer stays last.
+    moved = ["footer", "nav", "hero"]
+    assert [s["id"] for s in order_sections(terminal, moved, [])][-1] == "footer"
 
 
 def test_merge_tokens_keeps_defaults():

@@ -103,12 +103,31 @@ def resolve_props(props_schema: dict, profile: dict, template_props: dict, bindi
     return resolved
 
 
+def _is_footer(section: dict) -> bool:
+    return section["id"] == "footer" or "footer" in str(section.get("component", ""))
+
+
 def order_sections(sections: list[dict], order: list[str], hidden: list[str]) -> list[dict]:
+    """The template's sections in the portfolio's order.
+
+    `order` may be older than the template (after a template switch or upgrade). A section
+    it doesn't mention goes right after its neighbour in the template, not at the end, and
+    the template's footer always stays last. The builder mirrors this in orderedSections().
+    """
     by_id = {s["id"]: s for s in sections}
-    ordered = [by_id[i] for i in order if i in by_id]
-    ordered += [s for s in sections if s["id"] not in set(order)]
+    result = [by_id[i] for i in dict.fromkeys(order) if i in by_id]
+    placed = {s["id"] for s in result}
+    for index, section in enumerate(sections):
+        if section["id"] in placed:
+            continue
+        before = next((sections[j]["id"] for j in range(index - 1, -1, -1) if sections[j]["id"] in placed), None)
+        at = 0 if before is None else next(k for k, s in enumerate(result) if s["id"] == before) + 1
+        result.insert(at, section)
+        placed.add(section["id"])
+    if sections and _is_footer(sections[-1]):
+        result = [s for s in result if s["id"] != sections[-1]["id"]] + [sections[-1]]
     hidden_set = set(hidden)
-    return [s for s in ordered if s["id"] not in hidden_set]
+    return [s for s in result if s["id"] not in hidden_set]
 
 
 def build_seo(profile: dict, meta: dict) -> dict:

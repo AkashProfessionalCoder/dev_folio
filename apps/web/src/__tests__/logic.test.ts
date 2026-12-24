@@ -12,6 +12,12 @@ describe("orderedSections", () => {
     const out = orderedSections([s("a"), s("b"), s("c")], ["c", "missing", "a"]);
     expect(out.map((x) => x.id)).toEqual(["c", "a", "b"]);
   });
+  it("places sections new to the order next to their template neighbour and keeps the footer last", () => {
+    const terminal = ["nav", "hero", "stats", "about", "skills", "education", "contact", "footer"].map(s);
+    const auroraOrder = ["nav", "hero", "about", "skills", "contact", "footer"];
+    expect(orderedSections(terminal, auroraOrder).map((x) => x.id))
+      .toEqual(["nav", "hero", "stats", "about", "skills", "education", "contact", "footer"]);
+  });
 });
 
 describe("slugify", () => {

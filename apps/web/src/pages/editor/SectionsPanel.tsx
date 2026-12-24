@@ -12,10 +12,28 @@ interface Props {
 }
 
 /** The same ordering rule as the API's resolver: listed ids first, then the rest in template order. */
+/**
+ * The template's sections in the portfolio's order. Same rules as order_sections() in the
+ * API's resolver: a section the saved order doesn't mention (after a template switch) goes
+ * right after its neighbour in the template, and the template's footer stays last.
+ */
 export function orderedSections(sections: SectionRef[], order: string[] = []): SectionRef[] {
   const byId = new Map(sections.map((s) => [s.id, s]));
-  const first = order.filter((id) => byId.has(id)).map((id) => byId.get(id)!);
-  return [...first, ...sections.filter((s) => !order.includes(s.id))];
+  const result = [...new Set(order)].filter((id) => byId.has(id)).map((id) => byId.get(id)!);
+  const placed = new Set(result.map((s) => s.id));
+  sections.forEach((section, index) => {
+    if (placed.has(section.id)) return;
+    let before: string | undefined;
+    for (let j = index - 1; j >= 0; j--) if (placed.has(sections[j].id)) { before = sections[j].id; break; }
+    const at = before === undefined ? 0 : result.findIndex((s) => s.id === before) + 1;
+    result.splice(at, 0, section);
+    placed.add(section.id);
+  });
+  const last = sections[sections.length - 1];
+  if (last && (last.id === "footer" || last.component.includes("footer"))) {
+    return [...result.filter((s) => s.id !== last.id), last];
+  }
+  return result;
 }
 
 export function SectionsPanel({ sections, schemas, overrides, onChange }: Props) {
