@@ -26,20 +26,37 @@ import type {
 const BASE = import.meta.env.VITE_API_URL ?? "";
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  /** Plain-language messages by field name (the last part of FastAPI's `loc`), for showing under inputs. */
+  fields: Record<string, string>;
+  constructor(public status: number, message: string, fields: Record<string, string> = {}) {
     super(message);
+    this.fields = fields;
   }
 }
 
+type Issue = { loc?: (string | number)[]; msg?: string; type?: string };
+
+/** Pydantic's "Value error, use letters..." -> "Use letters...". */
+export function cleanMessage(msg = ""): string {
+  const text = msg.replace(/^(Value error|Assertion failed), /i, "").replace(/^String should have at least (\d+) characters?$/, "Use at least $1 characters.");
+  return text ? text[0].toUpperCase() + text.slice(1) : "Check this field.";
+}
+
 /** FastAPI returns {detail: string} or {detail: [{loc, msg}]} for validation errors. */
-function describe(detail: unknown): string {
-  if (typeof detail === "string") return detail;
+export function describe(detail: unknown): { message: string; fields: Record<string, string> } {
+  if (typeof detail === "string") return { message: detail, fields: {} };
   if (Array.isArray(detail)) {
-    return detail
-      .map((d: { loc?: (string | number)[]; msg?: string }) => `${(d.loc ?? []).filter((p) => p !== "body").join(" › ")}: ${d.msg}`)
-      .join("\n");
+    const fields: Record<string, string> = {};
+    const lines = (detail as Issue[]).map((d) => {
+      const path = (d.loc ?? []).filter((p) => p !== "body");
+      const name = String(path[path.length - 1] ?? "");
+      const msg = cleanMessage(d.msg);
+      if (name && !(name in fields)) fields[name] = msg;
+      return name ? `${name.replace(/_/g, " ")}: ${msg}` : msg;
+    });
+    return { message: lines.join("\n"), fields };
   }
-  return "Something went wrong";
+  return { message: "Something went wrong", fields: {} };
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -51,7 +68,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   });
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, describe((data as { detail?: unknown }).detail));
+  if (!res.ok) {
+    const { message, fields } = describe((data as { detail?: unknown }).detail);
+    throw new ApiError(res.status, message, fields);
+  }
   return data as T;
 }
 
@@ -63,7 +83,10 @@ async function upload<T>(path: string, file: File): Promise<T> {
   form.append("file", file);
   const res = await fetch(`${BASE}${path}`, { method: "POST", credentials: "include", body: form });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, describe((data as { detail?: unknown }).detail));
+  if (!res.ok) {
+    const { message, fields } = describe((data as { detail?: unknown }).detail);
+    throw new ApiError(res.status, message, fields);
+  }
   return data as T;
 }
 

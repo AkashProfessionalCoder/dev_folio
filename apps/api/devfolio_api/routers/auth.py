@@ -41,7 +41,8 @@ def register(data: RegisterIn, response: Response, db: DB):
     )
     db.add(user)
     # Every account starts with a profile in JSON Resume shape.
-    db.add(Profile(user=user, data={"basics": {"name": user.display_name, "email": user.email, "profiles": []}}))
+    # The sign-in email stays private; the person adds a public contact email if they want one.
+    db.add(Profile(user=user, data={"basics": {"name": user.display_name, "profiles": []}}))
     db.commit()
     _set_session(response, user)
     return user

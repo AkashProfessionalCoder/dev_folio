@@ -14,7 +14,8 @@ router = APIRouter(prefix="/api/profile", tags=["profile"])
 def _get_or_create(db, user) -> Profile:
     profile = user.profile
     if profile is None:
-        profile = Profile(user=user, data={"basics": {"name": user.display_name, "email": user.email}})
+        # The sign-in email stays private: a portfolio is public, so its contact email is the person's choice.
+        profile = Profile(user=user, data={"basics": {"name": user.display_name}})
         db.add(profile)
         db.flush()
     return profile

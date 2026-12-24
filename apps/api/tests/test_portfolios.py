@@ -16,7 +16,7 @@ def make_portfolio(client, template="aurora", target="react-vite", slug="me"):
 
 
 def test_profile_round_trip(client, user):
-    assert client.get("/api/profile").json()["data"]["basics"]["email"] == "ada@example.com"
+    assert client.get("/api/profile").json()["data"]["basics"]["name"] == "ada"
     client.put("/api/profile", json={"data": SAMPLE_PROFILE})
     assert client.get("/api/profile").json()["data"]["projects"][0]["name"] == "Orbit"
 
@@ -53,13 +53,13 @@ def test_preview_fills_sections_from_profile(client, user):
 
 def test_overrides_reorder_hide_and_edit(client, user):
     p = make_portfolio(client)
-    patch = {"overrides": {"order": ["projects", "hero"], "hidden": ["skills"],
+    patch = {"overrides": {"order": ["nav", "projects", "hero", "about", "experience", "skills", "contact", "footer"], "hidden": ["skills"],
                            "props": {"hero": {"name": "Countess Ada"}}, "tokens": {"colors": {"accent": "#ff0000"}}}}
     assert client.patch(f"/api/portfolios/{p['id']}", json=patch).status_code == 200
     files = client.get(f"/api/portfolios/{p['id']}/preview").json()["files"]
     ids = [s["id"] for s in json.loads(files["src/content.json"])["sections"]]
-    assert ids[:2] == ["projects", "hero"] and "skills" not in ids
-    assert json.loads(files["src/content.json"])["sections"][1]["props"]["name"] == "Countess Ada"
+    assert ids[:3] == ["nav", "projects", "hero"] and "skills" not in ids
+    assert json.loads(files["src/content.json"])["sections"][2]["props"]["name"] == "Countess Ada"
     assert "--df-color-accent: #ff0000;" in files["src/styles/theme.css"]
 
 
@@ -278,3 +278,17 @@ def test_profile_refuses_impossible_dates(client, user):
     bad.setdefault("work", [{}])[0]["startDate"] = "2024/13"
     res = client.put("/api/profile", json={"data": bad})
     assert res.status_code == 422 and "work[0].startDate" in res.text
+
+
+def test_portfolio_names_are_trimmed_and_required(client, user):
+    client.put("/api/profile", json={"data": SAMPLE_PROFILE})
+    res = client.post("/api/portfolios", json={"name": "   ", "slug": "blank", "template": "aurora"})
+    assert res.status_code == 422 and "enter a name" in res.text
+    p = client.post("/api/portfolios", json={"name": "  My   site ", "slug": "mine", "template": "aurora"}).json()
+    assert p["name"] == "My site"
+    assert client.patch(f"/api/portfolios/{p['id']}", json={"name": " "}).status_code == 422
+
+
+def test_new_profile_does_not_publish_the_sign_in_email(client, user):
+    basics = client.get("/api/profile").json()["data"]["basics"]
+    assert "email" not in basics

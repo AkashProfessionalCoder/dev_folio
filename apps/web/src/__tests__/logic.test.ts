@@ -1,3 +1,4 @@
+import { describe as describeError } from "@/lib/api";
 import { dateProblem, linkProblem } from "@/lib/validate";
 import { imageSrc } from "@/lib/api";
 import { describe, expect, it } from "vitest";
@@ -53,5 +54,16 @@ describe("field checks", () => {
     expect(dateProblem("2024/13")).toMatch(/YYYY-MM/);
     expect(dateProblem("2024-13")).toMatch(/month/);
     expect(dateProblem("2023-02-29")).toMatch(/day/);
+  });
+});
+
+describe("API error messages", () => {
+  it("turn validation errors into plain messages by field", () => {
+    const { message, fields } = describeError([
+      { loc: ["body", "username"], msg: "Value error, use letters, numbers and dashes, and start with a letter or number" },
+      { loc: ["body", "password"], msg: "String should have at least 10 characters" },
+    ]);
+    expect(fields).toEqual({ username: "Use letters, numbers and dashes, and start with a letter or number", password: "Use at least 10 characters." });
+    expect(message).not.toMatch(/Value error/);
   });
 });

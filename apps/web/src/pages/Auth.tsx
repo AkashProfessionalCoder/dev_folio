@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button, ErrorNote, Field, Input } from "@/components/ui";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { usePageMeta } from "@/lib/hooks";
 
 function useAfterAuth() {
@@ -81,6 +81,8 @@ export function Register() {
     }
   }
 
+  const fields = error instanceof ApiError ? error.fields : {};
+  const fieldError = (name: string) => fields[name] ?? null;
   return (
     <div className="auth">
       <form className="card auth__card stack" onSubmit={submit}>
@@ -88,15 +90,16 @@ export function Register() {
           <h1 style={{ fontSize: "1.6rem" }}>Start building</h1>
           <p className="muted">Free forever. Your site ends up in your own repository.</p>
         </div>
-        <Field label="Your name">{(id) => <Input id={id} name="display_name" autoComplete="name" required maxLength={120} />}</Field>
-        <Field label="Username" hint="Shown on components you share.">
-          {(id) => <Input id={id} name="username" autoComplete="username" required pattern="[A-Za-z0-9][A-Za-z0-9-]{1,38}" />}
+        <Field label="Your name" error={fieldError("display_name")}>{(id) => <Input id={id} name="display_name" autoComplete="name" required maxLength={120} />}</Field>
+        <Field label="Username" hint="Letters, numbers and dashes. Shown on components you share." error={fieldError("username")}>
+          {(id) => <Input id={id} name="username" autoComplete="username" required minLength={2} maxLength={39}
+            pattern="[A-Za-z0-9][A-Za-z0-9\-]{1,38}" title="Letters, numbers and dashes, starting with a letter or number" />}
         </Field>
-        <Field label="Email">{(id) => <Input id={id} name="email" type="email" autoComplete="email" required />}</Field>
-        <Field label="Password" hint="At least 10 characters.">
+        <Field label="Email" error={fieldError("email")}>{(id) => <Input id={id} name="email" type="email" autoComplete="email" required />}</Field>
+        <Field label="Password" hint="At least 10 characters." error={fieldError("password")}>
           {(id) => <Input id={id} name="password" type="password" autoComplete="new-password" minLength={10} required />}
         </Field>
-        <ErrorNote error={error} />
+        {Object.keys(fields).length === 0 && <ErrorNote error={error} />}
         <Button variant="primary" size="lg" loading={busy} type="submit">Create account</Button>
         <p className="muted" style={{ margin: 0 }}>Have an account? <Link to="/login">Sign in</Link></p>
       </form>

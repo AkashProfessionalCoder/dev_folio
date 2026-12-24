@@ -43,6 +43,14 @@ def validate_relative_path(path: str) -> str:
 # ---------------------------------------------------------------- auth
 
 
+def required_name(value: str) -> str:
+    """Trimmed, single-spaced and not empty: a name made of spaces is no name."""
+    value = " ".join(value.split())
+    if not value:
+        raise ValueError("enter a name")
+    return value
+
+
 class RegisterIn(BaseModel):
     email: EmailStr
     username: str = Field(min_length=2, max_length=39)
@@ -53,7 +61,7 @@ class RegisterIn(BaseModel):
     @classmethod
     def check_username(cls, v: str) -> str:
         if not USERNAME_RE.match(v):
-            raise ValueError("letters, numbers and dashes; must not start with a dash")
+            raise ValueError("use letters, numbers and dashes, and start with a letter or number")
         return v.lower()
 
 
@@ -447,6 +455,7 @@ class PortfolioIn(BaseModel):
     target: Target = "react-vite"
 
     _slug = field_validator("slug")(lambda cls, v: validate_slug(v))
+    _name = field_validator("name")(lambda cls, v: required_name(v))
 
 
 class PortfolioPatch(BaseModel):
@@ -455,6 +464,8 @@ class PortfolioPatch(BaseModel):
     overrides: Overrides | None = None
     template: str | None = None
     template_version: str | None = None
+
+    _name = field_validator("name")(lambda cls, v: None if v is None else required_name(v))
 
 
 class DeployTargetOut(BaseModel):
