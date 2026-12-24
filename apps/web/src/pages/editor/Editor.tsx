@@ -15,7 +15,7 @@ import type { ComponentVersion, Overrides, ResumeProfile } from "@/lib/types";
 import { DesignPanel } from "./DesignPanel";
 import { ProfilePanel } from "./ProfilePanel";
 import { PublishPanel } from "./PublishPanel";
-import { SectionsPanel } from "./SectionsPanel";
+import { effectiveSections, SectionsPanel } from "./SectionsPanel";
 
 type Panel = "profile" | "sections" | "design" | "publish";
 
@@ -34,7 +34,10 @@ export default function Editor() {
   });
   usePageMeta(portfolio.data ? `Editing ${portfolio.data.name}` : "Editor");
 
-  const sections = template.data?.latest?.sections ?? [];
+  const [overrides, setOverrides] = useState<Overrides | null>(null);
+  const templateSections = template.data?.latest?.sections ?? [];
+  // With swaps and added sections applied, so every section's settings form can load.
+  const sections = effectiveSections(templateSections, overrides ?? {});
   const versionQueries = useQueries({
     queries: sections.map((s) => ({
       queryKey: ["component-version", s.component, s.version],
@@ -45,7 +48,6 @@ export default function Editor() {
   const schemas: Record<string, ComponentVersion | undefined> = Object.fromEntries(sections.map((s, i) => [s.id, versionQueries[i]?.data]));
 
   // ---- drafts with autosave
-  const [overrides, setOverrides] = useState<Overrides | null>(null);
   const [resume, setResume] = useState<ResumeProfile | null>(null);
   useEffect(() => { if (portfolio.data && overrides === null) setOverrides(portfolio.data.overrides); }, [portfolio.data, overrides]);
   useEffect(() => { if (profile.data && resume === null) setResume(profile.data.data); }, [profile.data, resume]);
@@ -118,7 +120,8 @@ export default function Editor() {
         <div className="editor__side-body">
           {(saveOverrides.error || saveResume.error) && <ErrorNote error={saveOverrides.error || saveResume.error} />}
           {panel === "profile" && resume && <ProfilePanel value={resume} onChange={setResume} />}
-          {panel === "sections" && overrides && <SectionsPanel sections={sections} schemas={schemas} overrides={overrides} onChange={setOverrides} />}
+          {panel === "sections" && overrides && <SectionsPanel sections={templateSections} schemas={schemas} overrides={overrides} onChange={setOverrides}
+            framework={portfolio.data?.target === "vue-vite" ? "vue" : "react"} />}
           {panel === "design" && overrides && template.data && (
             <DesignPanel portfolio={p} template={template.data} overrides={overrides} onChange={setOverrides}
               onTemplateChange={() => { qc.invalidateQueries({ queryKey: ["portfolio", id] }); setPreviewVersion((v) => v + 1); }} />

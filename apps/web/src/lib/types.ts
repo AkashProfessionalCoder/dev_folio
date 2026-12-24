@@ -117,12 +117,21 @@ export interface Template {
   created_at: string;
 }
 
+export interface ComponentPin {
+  component: string;
+  version: string;
+}
+
 export interface Overrides {
   order?: string[];
   hidden?: string[];
   props?: Record<string, Record<string, unknown>>;
   tokens?: Tokens;
   meta?: Record<string, string>;
+  /** Sections added on top of the template. */
+  added?: (ComponentPin & { id: string })[];
+  /** Template sections drawn by another component, by section id. */
+  swaps?: Record<string, ComponentPin>;
 }
 
 export interface Portfolio {

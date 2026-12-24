@@ -439,12 +439,32 @@ class TemplateOut(BaseModel):
 # ---------------------------------------------------------------- portfolios
 
 
+class ComponentPin(BaseModel):
+    component: str = Field(max_length=80)
+    version: str = Field(max_length=40)
+
+
+class AddedSection(ComponentPin):
+    """A section the portfolio adds on top of its template: any public component, or one of the owner's own."""
+    id: str = Field(pattern=r"^[a-z][a-z0-9-]{0,39}$")
+
+
 class Overrides(BaseModel):
     order: list[str] = Field(default_factory=list)
     hidden: list[str] = Field(default_factory=list)
     props: dict[str, dict[str, Any]] = Field(default_factory=dict)
     tokens: Tokens = Field(default_factory=Tokens)
     meta: dict[str, str] = Field(default_factory=dict)
+    # Sections added to the template, and template sections drawn by another component.
+    added: list[AddedSection] = Field(default_factory=list, max_length=30)
+    swaps: dict[str, ComponentPin] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def unique_added_ids(self):
+        ids = [a.id for a in self.added]
+        if len(ids) != len(set(ids)):
+            raise ValueError("added sections need different ids")
+        return self
 
 
 class PortfolioIn(BaseModel):

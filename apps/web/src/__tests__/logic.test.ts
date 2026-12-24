@@ -3,7 +3,7 @@ import { dateProblem, linkProblem } from "@/lib/validate";
 import { imageSrc } from "@/lib/api";
 import { describe, expect, it } from "vitest";
 import { slugify } from "@/lib/hooks";
-import { orderedSections } from "@/pages/editor/SectionsPanel";
+import { effectiveSections, newSectionId, orderedSections } from "@/pages/editor/SectionsPanel";
 import type { SectionRef } from "@/lib/types";
 
 const s = (id: string): SectionRef => ({ id, component: "c", version: "1.0.0", props: {}, bindings: {} });
@@ -65,5 +65,21 @@ describe("API error messages", () => {
     ]);
     expect(fields).toEqual({ username: "Use letters, numbers and dashes, and start with a letter or number", password: "Use at least 10 characters." });
     expect(message).not.toMatch(/Value error/);
+  });
+});
+
+describe("added and swapped sections", () => {
+  const tpl = ["nav", "hero", "projects", "footer"].map((id) => ({ id, component: id === "footer" ? "footer-minimal" : `${id}-c`, version: "1.0.0", props: { a: 1 }, bindings: {} }));
+  it("puts added sections before the footer and swaps components in place", () => {
+    const out = effectiveSections(tpl, {
+      added: [{ id: "stats", component: "stats-counter", version: "1.0.0" }],
+      swaps: { projects: { component: "bento-projects", version: "1.0.0" } },
+    });
+    expect(out.map((s) => s.id)).toEqual(["nav", "hero", "projects", "stats", "footer"]);
+    expect(out[2]).toMatchObject({ component: "bento-projects", props: {} });
+  });
+  it("gives new sections an unused id", () => {
+    expect(newSectionId("stats-counter", ["stats-counter"])).toBe("stats-counter-2");
+    expect(newSectionId("3d-card", [])).toBe("d-card");
   });
 });

@@ -243,3 +243,5 @@ code, pre, kbd { font-family: var(--font-mono); font-size: 0.88em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+.picker-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.picker-item:hover, .picker-item:focus-visible { border-color: var(--accent); }

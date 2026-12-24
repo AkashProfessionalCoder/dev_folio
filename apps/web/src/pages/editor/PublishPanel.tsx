@@ -16,6 +16,8 @@ export function PublishPanel({ portfolio }: { portfolio: Portfolio; overrides: O
   };
   const publish = useMutation({ mutationFn: () => api.publish(portfolio.id, notes), onSuccess: () => { setNotes(""); refresh(); } });
   const redeploy = useMutation({ mutationFn: (n: number) => api.redeploy(portfolio.id, n), onSuccess: refresh });
+  const rollback = useMutation({ mutationFn: (n: number) => api.rollback(portfolio.id, n), onSuccess: refresh });
+  const [confirmRollback, setConfirmRollback] = useState<number | null>(null);
   const setTarget = useMutation({ mutationFn: (t: Target) => api.updatePortfolio(portfolio.id, { target: t }), onSuccess: refresh });
   const dt = portfolio.deploy_target;
 
@@ -49,7 +51,7 @@ export function PublishPanel({ portfolio }: { portfolio: Portfolio; overrides: O
         <a className="btn btn--sm" href={api.exportUrl(portfolio.id, undefined, portfolio.target)}>Download the current draft</a>
         {releases.data?.length ? (
           <div style={{ marginTop: "0.5rem" }}>
-            {releases.data.map((r) => (
+            {releases.data.map((r, i) => (
               <div className="release" key={r.id}>
                 <div className="row row--between">
                   <strong>v{r.number}</strong>
@@ -63,13 +65,29 @@ export function PublishPanel({ portfolio }: { portfolio: Portfolio; overrides: O
                 {r.deploy_error && <span className="field__error">{r.deploy_error}</span>}
                 <div className="row" style={{ gap: "0.35rem" }}>
                   {TARGETS.map((t) => <a key={t.value} className="btn btn--sm btn--ghost" href={api.exportUrl(portfolio.id, r.number, t.value)}>{t.label} ZIP</a>)}
-                  {dt && <Button size="sm" variant="ghost" onClick={() => redeploy.mutate(r.number)} loading={redeploy.isPending && redeploy.variables === r.number}>Deploy this version</Button>}
+                  {dt && i === 0 && <Button size="sm" variant="ghost" onClick={() => redeploy.mutate(r.number)} loading={redeploy.isPending}>Push again</Button>}
+                  {i > 0 && confirmRollback !== r.number && (
+                    <Button size="sm" onClick={() => setConfirmRollback(r.number)}>Roll back to v{r.number}</Button>
+                  )}
                 </div>
+                {confirmRollback === r.number && (
+                  <div className="alert stack stack--sm" role="group" aria-label={`Roll back to v${r.number}`}>
+                    <span style={{ fontSize: "0.88rem" }}>
+                      This publishes v{r.number}'s content again as v{releases.data[0].number + 1}
+                      {dt ? ` and pushes it to ${dt.repo_owner}/${dt.repo_name}` : ""}. Your draft stays as it is.
+                    </span>
+                    <div className="row">
+                      <Button size="sm" variant="primary" loading={rollback.isPending}
+                        onClick={() => rollback.mutate(r.number, { onSettled: () => setConfirmRollback(null) })}>Roll back</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setConfirmRollback(null)}>Cancel</Button>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
         ) : <p className="faint" style={{ fontSize: "0.85rem" }}>No releases yet.</p>}
-        <ErrorNote error={redeploy.error} />
+        <ErrorNote error={redeploy.error ?? rollback.error} />
       </section>
     </div>
   );

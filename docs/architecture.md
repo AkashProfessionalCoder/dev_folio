@@ -56,7 +56,7 @@ erDiagram
 | `components` | Catalog entry. `latest_version` and `frameworks` are denormalized for fast listings. |
 | `component_versions` | Immutable: props schema, implementations (files per framework), preview props, scan warnings. |
 | `templates` / `template_versions` | Ordered sections (`component`, `version`, `props`, `bindings`) plus design tokens. |
-| `portfolios` | Points at a template version; `overrides` holds order, hidden sections, prop overrides, tokens, SEO meta. |
+| `portfolios` | Points at a template version; `overrides` holds order, hidden sections, prop overrides, tokens, SEO meta, added sections (`added`) and component swaps (`swaps`). |
 | `releases` | Immutable manifest per publish, numbered per portfolio, with deploy status. |
 | `component_uses` | One row per component per release; feeds leaderboards. |
 | `component_stars` | Composite key (user, component). |
@@ -97,6 +97,12 @@ document. It is stored on every release and is the only input to the code genera
 ```
 
 Prop resolution, per prop: portfolio override → template section prop → bound profile value → default.
+
+Sections, in order: the template's sections with the portfolio's swaps applied (a swapped section keeps its id
+and place but drops the template's props, which belonged to the old component), then added sections before the
+footer. The saved order puts them in place; a section it doesn't mention goes right after its template
+neighbour, and the footer stays last. Any string that would run as script (`javascript:`, `data:` and the like)
+is blanked in props and SEO before generation, whatever its source.
 
 ## Code generation
 

@@ -72,6 +72,7 @@ curl -s "$API/api/leaderboard/components?period=week"
 | portfolios | `GET` | `/api/portfolios/{portfolio_id}/releases` | List Releases |
 | portfolios | `POST` | `/api/portfolios/{portfolio_id}/releases` | Freeze the current draft into release vN, count component uses, and deploy if a repo is connected. |
 | portfolios | `GET` | `/api/portfolios/{portfolio_id}/releases/{number}/export` | Download any past release. Another target can be chosen: same content, other framework. |
+| portfolios | `POST` | `/api/portfolios/{portfolio_id}/releases/{number}/rollback` | Publish an older release's exact content again as a new release (pushed if a repository is connected). The draft isn't touched. |
 | portfolios | `POST` | `/api/portfolios/{portfolio_id}/releases/{number}/deploy` | Push an older release again: this is how you roll back. |
 | portfolios | `PUT` | `/api/portfolios/{portfolio_id}/deploy-target` | Set Deploy Target |
 | portfolios | `DELETE` | `/api/portfolios/{portfolio_id}/deploy-target` | Remove Deploy Target |

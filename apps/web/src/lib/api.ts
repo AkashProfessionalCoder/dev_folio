@@ -175,6 +175,7 @@ export const api = {
   portfolioPreview: (id: string, target?: Target) => get<Preview>(`/api/portfolios/${id}/preview${qs({ target })}`),
   releases: (id: string) => get<Release[]>(`/api/portfolios/${id}/releases`),
   publish: (id: string, notes: string) => request<Release>("POST", `/api/portfolios/${id}/releases`, { notes, deploy: true }),
+  rollback: (id: string, number: number) => request<Release>("POST", `/api/portfolios/${id}/releases/${number}/rollback`),
   redeploy: (id: string, number: number) => request<Release>("POST", `/api/portfolios/${id}/releases/${number}/deploy`),
   setDeployTarget: (id: string, body: { repo_owner: string; repo_name: string; branch: string; token: string }) =>
     request<Portfolio>("PUT", `/api/portfolios/${id}/deploy-target`, body),

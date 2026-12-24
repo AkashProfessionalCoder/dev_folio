@@ -15,7 +15,10 @@ Use these words the same way in code, docs and the interface.
 | **Design tokens** | Colors, fonts, radius and motion level, written into the site as CSS variables `--df-*`. |
 | **Style variation** | A template that reuses another's sections with different tokens. |
 | **Portfolio** | A user's site: a template version plus the user's overrides and an export target. |
-| **Overrides** | Per-portfolio changes: section order, hidden sections, prop values, tokens and SEO text. |
+| **Overrides** | Per-portfolio changes: section order, hidden sections, prop values, tokens, SEO text, added sections and swaps. |
+| **Added section** | A section a portfolio adds on top of its template, drawn by any public component or one of the owner's own. Goes before the footer. |
+| **Swap** | A template section drawn by another component: same id, place and visibility, new component. |
+| **Rollback** | Publishing an older release's content again as a new release, so history only grows. |
 | **Target** | The framework of the generated project: `react-vite`, `nextjs` or `vue-vite`. |
 | **Report** | Someone's note that a component is harmful, broken, copied or spam. Enough open reports hide it from listings (status `flagged`) until a maintainer decides. |
 | **Maintainer** | A user with the `admin` role: reviews reports and marks components Official. Made with `cli make-admin`. |

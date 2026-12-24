@@ -167,12 +167,22 @@ def patch(portfolio_id: uuid.UUID, data: PortfolioPatch, user: CurrentUser, db: 
     if data.target is not None:
         p.target = data.target
     if data.overrides is not None:
+        _check_section_components(db, user, data.overrides)
         p.overrides = data.overrides.model_dump(exclude_none=True)
     if data.template is not None or data.template_version is not None:
         tpl = catalog.get_template(db, data.template or p.template_version.template.slug, user)
         p.template_version = catalog.template_version(db, tpl, data.template_version)
     db.commit()
     return _out(db, _own(db, user, portfolio_id))
+
+
+def _check_section_components(db, user, overrides) -> None:
+    """Added and swapped sections may use any public component, or the owner's own private ones."""
+    pins = [*overrides.added, *overrides.swaps.values()]
+    for pin in pins:
+        comp = catalog.get_component(db, pin.component, user)  # 404 for a missing or someone else's private one
+        if pin.version not in {v.version for v in comp.versions}:
+            raise HTTPException(422, f"{pin.component} has no version {pin.version}")
 
 
 @router.delete("/{portfolio_id}", status_code=204)
@@ -260,6 +270,29 @@ def export_release(portfolio_id: uuid.UUID, number: int, user: CurrentUser, db: 
     target = target or r.target
     project = _generate({**r.manifest, "target": target}, target, db)
     return _zip_response(project, f"{p.slug}-v{number}-{target}")
+
+
+@router.post("/{portfolio_id}/releases/{number}/rollback", response_model=ReleaseOut, status_code=201)
+def rollback(portfolio_id: uuid.UUID, number: int, user: CurrentUser, db: DB):
+    """Make an older release current again by publishing its exact content as a new release.
+
+    History only grows (v5 can be "rolled back to v3"), the draft isn't touched, and the
+    site is redeployed when a repository is connected. Component uses aren't counted
+    again, because nothing new was shipped.
+    """
+    p = _own(db, user, portfolio_id)
+    db.execute(select(Portfolio.id).where(Portfolio.id == p.id).with_for_update())
+    old = db.scalar(select(Release).where(Release.portfolio_id == p.id, Release.number == number))
+    if old is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Release not found")
+    latest = db.scalar(select(func.max(Release.number)).where(Release.portfolio_id == p.id)) or 0
+    manifest = {**old.manifest, "release": {**old.manifest.get("release", {}), "number": latest + 1, "rolled_back_from": number}}
+    release = Release(portfolio_id=p.id, number=latest + 1, notes=f"Rolled back to v{number}", target=old.target, manifest=manifest)
+    db.add(release)
+    db.commit()
+    if p.deploy_target:
+        _deploy(db, p, release, _generate(manifest, old.target, db))
+    return _release_out(release)
 
 
 @router.post("/{portfolio_id}/releases/{number}/deploy", response_model=ReleaseOut)

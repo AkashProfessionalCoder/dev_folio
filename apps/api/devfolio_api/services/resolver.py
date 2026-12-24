@@ -160,6 +160,26 @@ def build_seo(profile: dict, meta: dict) -> dict:
     }
 
 
+def effective_sections(template_sections: list[dict], overrides: dict) -> list[dict]:
+    """The template's sections with the portfolio's swaps and added sections applied.
+
+    A swapped section keeps its id (anchor, order, visibility) but is drawn by another
+    component; the template's props and bindings were written for the old one, so they
+    are dropped and the new component binds to the profile through its own props schema.
+    Added sections go before the template's footer, or at the end if it has none.
+    """
+    swaps = overrides.get("swaps") or {}
+    out = []
+    for s in template_sections:
+        swap = swaps.get(s["id"])
+        out.append({**s, "component": swap["component"], "version": swap["version"], "props": {}, "bindings": {}} if swap else s)
+    taken = {s["id"] for s in out}
+    added = [{"id": a["id"], "component": a["component"], "version": a["version"], "props": {}, "bindings": {}}
+             for a in overrides.get("added") or [] if a["id"] not in taken]
+    at = len(out) - 1 if out and _is_footer(out[-1]) else len(out)
+    return out[:at] + added + out[at:]
+
+
 VersionLoader = Callable[[str, str], dict | None]
 """(component_slug, version) -> {"component": {...}, "version": {...}} or None"""
 
@@ -180,7 +200,8 @@ def build_manifest(
     """
     overrides = portfolio.get("overrides") or {}
     sections_out = []
-    for section in order_sections(template["sections"], overrides.get("order", []), overrides.get("hidden", [])):
+    sections = effective_sections(template["sections"], overrides)
+    for section in order_sections(sections, overrides.get("order", []), overrides.get("hidden", [])):
         loaded = load_version(section["component"], section["version"])
         if loaded is None:
             raise ResolveError(f"component {section['component']}@{section['version']} was not found")
