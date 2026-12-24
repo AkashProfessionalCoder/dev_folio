@@ -156,6 +156,14 @@ class ProfileIn(BaseModel):
 
         if len(json.dumps(v)) > 200_000:
             raise ValueError("profile is too large (200 KB limit)")
+        from .services.urls import bad_dates, unsafe_links
+
+        bad = unsafe_links(v)
+        if bad:
+            raise ValueError("links must start with https://, http://, mailto: or tel:; check " + ", ".join(bad[:5]))
+        dates = bad_dates(v)
+        if dates:
+            raise ValueError("dates must look like 2024-03 (YYYY-MM); check " + ", ".join(dates[:5]))
         return v
 
 

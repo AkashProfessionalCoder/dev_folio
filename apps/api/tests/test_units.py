@@ -1,3 +1,4 @@
+import pytest
 """Unit tests for pure functions: no database or HTTP."""
 from devfolio_api.services.codegen.common import pages_workflow, pascal
 from devfolio_api.services.resolver import build_seo, get_path, merge_tokens, order_sections, resolve_props
@@ -60,3 +61,32 @@ def test_scan_ignores_a_vue_components_own_script_block():
     assert scan_files([{"path": "Hello.vue", "content": sfc}]) == []
     injected = '<template><div v-once>{{ x }}</div></template>\n<script setup>\nconst s = "<script src=x>"\n</script>\n'
     assert [f["code"] for f in scan_files([{"path": "Bad.vue", "content": injected}])] == ["script-tag"]
+
+
+@pytest.mark.parametrize("value", ["javascript:alert(1)", " JavaScript:alert(1)", "java\tscript:alert(1)", "vbscript:x",
+                                   "data:text/html,<script>alert(1)</script>", "blob:https://x/1"])
+def test_script_urls_are_detected(value):
+    from devfolio_api.services.urls import is_allowed_link, is_script_url, strip_unsafe
+    assert is_script_url(value) and not is_allowed_link(value)
+    assert strip_unsafe({"a": [{"url": value}], "b": "fine"}) == {"a": [{"url": ""}], "b": "fine"}
+
+
+@pytest.mark.parametrize("value", ["https://ada.dev", "http://x.y", "mailto:ada@example.com", "tel:+441234",
+                                   "asset://3f0c2a4e-1b2c-4d5e-8f90-123456789abc", ""])
+def test_normal_links_are_allowed(value):
+    from devfolio_api.services.urls import is_allowed_link
+    assert is_allowed_link(value)
+
+
+def test_unsafe_links_lists_paths():
+    from devfolio_api.services.urls import unsafe_links
+    profile = {"basics": {"url": "ftp://x", "profiles": [{"url": "javascript:alert(1)"}]}, "projects": [{"url": "https://ok"}],
+               "work": [{"summary": "javascript: is a language"}]}
+    assert unsafe_links(profile) == ["basics.url", "basics.profiles[0].url"]
+
+
+def test_bad_dates_are_found():
+    from devfolio_api.services.urls import bad_dates
+    profile = {"work": [{"startDate": "2024/13"}, {"startDate": "2024-13"}, {"startDate": "2024-03", "endDate": ""},
+                        {"startDate": "2023-02-29"}, {"startDate": "2024-02-29"}, {"startDate": "2020"}]}
+    assert bad_dates(profile) == ["work[0].startDate", "work[1].startDate", "work[3].startDate"]

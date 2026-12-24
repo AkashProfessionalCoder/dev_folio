@@ -23,6 +23,8 @@ from dataclasses import dataclass, field
 
 import httpx
 
+from .urls import is_allowed_link
+
 USERNAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 
 
@@ -80,10 +82,13 @@ def pick_projects(repos: list[dict], limit: int) -> list[dict]:
 
 def _project(repo: dict) -> dict:
     keywords = [k for k in [repo.get("language"), *(repo.get("topics") or [])[:4]] if k]
+    homepage = (repo.get("homepage") or "").strip()
+    if homepage and not homepage.lower().startswith(("http://", "https://")):
+        homepage = f"https://{homepage}" if "." in homepage and ":" not in homepage else ""
     project = {
         "name": repo.get("name", ""),
         "description": (repo.get("description") or "").strip(),
-        "url": (repo.get("homepage") or "").strip() or repo.get("html_url", ""),
+        "url": homepage if homepage and is_allowed_link(homepage) else repo.get("html_url", ""),
         "keywords": list(dict.fromkeys(keywords)),
     }
     if project["url"] != repo.get("html_url"):
@@ -106,7 +111,7 @@ def merge(profile: dict, user: dict, repos: list[dict], max_projects: int = 6) -
     fill("image", user.get("avatar_url"), "photo")
     blog = (user.get("blog") or "").strip()
     if blog and not re.match(r"^https?://", blog):
-        blog = f"https://{blog}"
+        blog = f"https://{blog}" if ":" not in blog else ""
     fill("url", blog or None, "website")
     if user.get("location") and not (basics.get("location") or {}).get("city"):
         basics["location"] = {**(basics.get("location") or {}), "city": user["location"].strip()}

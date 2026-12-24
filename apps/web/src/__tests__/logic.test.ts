@@ -1,3 +1,4 @@
+import { dateProblem, linkProblem } from "@/lib/validate";
 import { imageSrc } from "@/lib/api";
 import { describe, expect, it } from "vitest";
 import { slugify } from "@/lib/hooks";
@@ -29,5 +30,22 @@ describe("imageSrc", () => {
     expect(imageSrc("")).toBeNull();
     expect(imageSrc("javascript:alert(1)")).toBeNull();
     expect(imageSrc("asset://nope")).toBeNull();
+  });
+});
+
+describe("field checks", () => {
+  it("accepts web, mail and phone links and refuses script links", () => {
+    expect(linkProblem("https://ada.dev")).toBeNull();
+    expect(linkProblem("mailto:ada@example.com")).toBeNull();
+    expect(linkProblem("")).toBeNull();
+    expect(linkProblem("javascript:alert(1)")).toMatch(/https/);
+    expect(linkProblem("ada.dev")).toBe("Add https:// at the start.");
+  });
+  it("accepts YYYY-MM dates and refuses impossible ones", () => {
+    expect(dateProblem("2024-03")).toBeNull();
+    expect(dateProblem("2024")).toBeNull();
+    expect(dateProblem("2024/13")).toMatch(/YYYY-MM/);
+    expect(dateProblem("2024-13")).toMatch(/month/);
+    expect(dateProblem("2023-02-29")).toMatch(/day/);
   });
 });

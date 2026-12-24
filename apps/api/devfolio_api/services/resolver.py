@@ -16,6 +16,8 @@ from copy import deepcopy
 from datetime import UTC, datetime
 from typing import Any
 
+from .urls import strip_unsafe
+
 MANIFEST_SCHEMA = "devfolio/manifest@1"
 
 DEFAULT_TOKENS: dict[str, Any] = {
@@ -197,6 +199,7 @@ def build_manifest(
         "template": {"slug": template["slug"], "version": template["version"]},
         "release": {"number": release_number},
         "tokens": merge_tokens(template.get("tokens"), overrides.get("tokens")),
-        "seo": build_seo(profile, meta),
-        "sections": sections_out,
+        # Script URLs are blanked here whatever their source: profile, template props or overrides.
+        "seo": strip_unsafe(build_seo(profile, meta)),
+        "sections": [{**s, "props": strip_unsafe(s["props"])} for s in sections_out],
     }

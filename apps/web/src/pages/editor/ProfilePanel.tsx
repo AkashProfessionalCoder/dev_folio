@@ -4,6 +4,7 @@ import { ImageField } from "@/components/ImageField";
 import { ListEditor } from "@/components/PropsForm";
 import { Button, Field, Input, Textarea } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
+import { dateProblem, linkProblem } from "@/lib/validate";
 import type { ResumeProfile } from "@/lib/types";
 
 type Rec = Record<string, unknown>;
@@ -50,10 +51,11 @@ export function ProfilePanel({ value, onChange }: { value: ResumeProfile; onChan
     </Field>
   );
 
-  const itemField = (items: Rec[], key: string, i: number, field: string, label: string, area = false) => {
+  const itemField = (items: Rec[], key: string, i: number, field: string, label: string, area = false,
+                     check?: (v: unknown) => string | null) => {
     const set = (v: string) => setList(key, items.map((it, j) => (j === i ? { ...it, [field]: v } : it)));
     return (
-      <Field label={label} key={field}>
+      <Field label={label} key={field} error={check?.(items[i][field])}>
         {(id) => area ? <Textarea id={id} value={str(items[i][field])} onChange={(e) => set(e.target.value)} style={{ minHeight: 70 }} />
           : <Input id={id} value={str(items[i][field])} onChange={(e) => set(e.target.value)} />}
       </Field>
@@ -124,18 +126,19 @@ export function ProfilePanel({ value, onChange }: { value: ResumeProfile; onChan
         onChange={(items) => setBasics({ profiles: items })}
         render={(_, i) => [
           <Field label="Network" key="n">{(id) => <Input id={id} value={str(profiles[i].network)} placeholder="GitHub" onChange={(e) => setBasics({ profiles: profiles.map((p, j) => (j === i ? { ...p, network: e.target.value } : p)) })} />}</Field>,
-          <Field label="URL" key="u">{(id) => <Input id={id} type="url" value={str(profiles[i].url)} onChange={(e) => setBasics({ profiles: profiles.map((p, j) => (j === i ? { ...p, url: e.target.value } : p)) })} />}</Field>,
+          <Field label="URL" key="u" error={linkProblem(profiles[i].url)}>{(id) => <Input id={id} type="url" value={str(profiles[i].url)} onChange={(e) => setBasics({ profiles: profiles.map((p, j) => (j === i ? { ...p, url: e.target.value } : p)) })} />}</Field>,
         ]} />
       <ListEditor label="Experience" items={work} newItem={(): Rec => ({})} itemLabel={(it) => str(it.name) || "Role"} onChange={(items) => setList("work", items)}
         render={(_, i) => [
           itemField(work, "work", i, "position", "Role"), itemField(work, "work", i, "name", "Company"),
-          itemField(work, "work", i, "startDate", "Start (YYYY-MM)"), itemField(work, "work", i, "endDate", "End (empty = present)"),
+          itemField(work, "work", i, "startDate", "Start (YYYY-MM)", false, dateProblem),
+          itemField(work, "work", i, "endDate", "End (YYYY-MM, empty = present)", false, dateProblem),
           itemField(work, "work", i, "summary", "What you did", true), listField(work, "work", i, "highlights", "Highlights"),
         ]} />
       <ListEditor label="Projects" items={projects} newItem={(): Rec => ({})} itemLabel={(it) => str(it.name) || "Project"} onChange={(items) => setList("projects", items)}
         render={(_, i) => [
           itemField(projects, "projects", i, "name", "Name"), itemField(projects, "projects", i, "description", "Description", true),
-          itemField(projects, "projects", i, "url", "Link"),
+          itemField(projects, "projects", i, "url", "Link", false, linkProblem),
           <ImageField key="image" label="Screenshot" value={str(projects[i].image) || undefined}
             onChange={(v) => setList("projects", projects.map((it, j) => (j === i ? { ...it, image: v ?? "" } : it)))} />,
           listField(projects, "projects", i, "keywords", "Technologies"),
@@ -145,7 +148,7 @@ export function ProfilePanel({ value, onChange }: { value: ResumeProfile; onChan
       <ListEditor label="Education" items={education} newItem={(): Rec => ({})} itemLabel={(it) => str(it.institution) || "School"} onChange={(items) => setList("education", items)}
         render={(_, i) => [
           itemField(education, "education", i, "institution", "School"), itemField(education, "education", i, "area", "Subject"),
-          itemField(education, "education", i, "studyType", "Degree"), itemField(education, "education", i, "endDate", "Finished"),
+          itemField(education, "education", i, "studyType", "Degree"), itemField(education, "education", i, "endDate", "Finished (YYYY-MM)", false, dateProblem),
         ]} />
     </div>
   );

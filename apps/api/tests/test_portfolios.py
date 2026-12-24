@@ -255,3 +255,26 @@ def test_template_composer_preview_and_save(client, user):
     assert saved.status_code == 201 and saved.json()["status"] == "community"
     bad = {**body, "sections": [{"id": "x", "component": "nope", "version": "1.0.0"}]}
     assert client.post("/api/templates/preview", json=bad).status_code == 422
+
+
+def test_profile_refuses_script_links_and_exports_never_contain_them(client, user, engine):
+    bad = json.loads(json.dumps(SAMPLE_PROFILE))
+    bad["basics"]["profiles"] = [{"network": "X", "url": "javascript:alert(1)"}]
+    res = client.put("/api/profile", json={"data": bad})
+    assert res.status_code == 422 and "basics.profiles[0].url" in res.text
+
+    # A bad link already in the database (written before this check) is still blanked in every target.
+    p = make_portfolio(client)
+    from sqlalchemy import text
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE profiles SET data = CAST(:d AS jsonb)"), {"d": json.dumps(bad)})
+    for target in ("react-vite", "vue-vite", "nextjs"):
+        files = client.get(f"/api/portfolios/{p['id']}/preview?target={target}").json()["files"]
+        assert "javascript:" not in "".join(v for k, v in files.items() if k.endswith(".json") or k.endswith(".html"))
+
+
+def test_profile_refuses_impossible_dates(client, user):
+    bad = json.loads(json.dumps(SAMPLE_PROFILE))
+    bad.setdefault("work", [{}])[0]["startDate"] = "2024/13"
+    res = client.put("/api/profile", json={"data": bad})
+    assert res.status_code == 422 and "work[0].startDate" in res.text

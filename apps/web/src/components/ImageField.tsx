@@ -6,6 +6,7 @@
  */
 import { useRef, useState } from "react";
 import { api, ApiError, imageSrc } from "@/lib/api";
+import { linkProblem } from "@/lib/validate";
 import { Button, Field, Input } from "./ui";
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/avif";
@@ -42,7 +43,7 @@ export function ImageField({ label, hint, value, onChange, placeholder }: {
   }
 
   return (
-    <Field label={label} hint={hint ?? "Paste a link or upload a file. Uploads are copied into your exported site."} error={error}>
+    <Field label={label} hint={hint ?? "Paste a link or upload a file. Uploads are copied into your exported site."} error={error ?? linkProblem(value)}>
       {(id) => (
         <div className="image-field">
           {src && <img className="image-field__thumb" src={src} alt="" width={44} height={44} loading="lazy" />}
