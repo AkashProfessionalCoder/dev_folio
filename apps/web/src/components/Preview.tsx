@@ -8,7 +8,7 @@
  * the builder's page or its session.
  */
 import { SandpackCodeEditor, SandpackLayout, SandpackPreview, SandpackProvider, useSandpack } from "@codesandbox/sandpack-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Preview as PreviewData } from "@/lib/types";
 
 const TOOLING = new Set(["vite", "@vitejs/plugin-react", "@vitejs/plugin-vue", "tailwindcss", "@tailwindcss/vite", "@tailwindcss/postcss", "typescript", "@types/react", "@types/node"]);
@@ -37,10 +37,21 @@ export function toSandpack(preview: PreviewData) {
   return { files, dependencies, template: vue ? ("vue" as const) : ("react" as const), entry: vue ? "/src/main.js" : "/src/main.jsx" };
 }
 
-function hashFiles(files: Record<string, string>): string {
-  let h = 0;
-  for (const [k, v] of Object.entries(files)) for (const s of [k, v]) for (let i = 0; i < s.length; i += 7) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return String(h);
+/**
+ * The preview restarts (new iframe, fresh bundle) only when the framework or the npm
+ * dependencies change. Content edits are sent as file updates, which Sandpack applies
+ * in place, so typing never blanks the preview.
+ */
+export function sandboxKey(setup: ReturnType<typeof toSandpack>): string {
+  return `${setup.template}:${Object.entries(setup.dependencies).sort().map(([n, v]) => `${n}@${v}`).join(",")}`;
+}
+
+/** Which files to update and delete to go from one file set to the next. */
+export function fileChanges(before: Record<string, string>, after: Record<string, string>) {
+  const updated: Record<string, string> = {};
+  for (const [path, content] of Object.entries(after)) if (before[path] !== content) updated[path] = content;
+  const removed = Object.keys(before).filter((path) => !(path in after));
+  return { updated, removed };
 }
 
 interface PreviewProps {
@@ -54,7 +65,8 @@ interface PreviewProps {
 
 export function LivePreview({ preview, device = "desktop", editable, onFilesChange, height = "100%" }: PreviewProps) {
   const setup = useMemo(() => toSandpack(preview), [preview]);
-  const key = useMemo(() => hashFiles(setup.files) + setup.template, [setup]);
+  const key = useMemo(() => sandboxKey(setup), [setup]);
+  useKeepTypingFocus();
   return (
     <div className={editable ? "code-shell" : "preview-shell"} style={{ height }}>
       <div className={`device device--${device}`} data-preview-root style={editable ? { background: "transparent", border: 0 } : undefined}>
@@ -70,12 +82,56 @@ export function LivePreview({ preview, device = "desktop", editable, onFilesChan
             {editable && <SandpackCodeEditor showTabs showLineNumbers wrapContent style={{ height: typeof height === "number" ? height : 560 }} />}
             <SandpackPreview showOpenInCodeSandbox={false} showRefreshButton style={{ height: editable ? (typeof height === "number" ? height : 560) : "100%" }} />
           </SandpackLayout>
+          <FileSync files={setup.files} />
           {onFilesChange && <FileReporter onChange={onFilesChange} />}
           <Watchdog />
         </SandpackProvider>
       </div>
     </div>
   );
+}
+
+function FileSync({ files }: { files: Record<string, string> }) {
+  const { sandpack } = useSandpack();
+  const last = useRef(files);
+  useEffect(() => {
+    if (last.current === files) return;
+    const { updated, removed } = fileChanges(last.current, files);
+    last.current = files;
+    removed.forEach((path) => sandpack.deleteFile(path));
+    if (Object.keys(updated).length) sandpack.updateFile(updated);
+  }, [files, sandpack]);
+  return null;
+}
+
+/**
+ * A refreshing preview iframe can take focus from the field someone is typing in, and the
+ * next keystrokes then land in the iframe. If focus jumps into a preview within a moment
+ * of a keystroke in the builder, put it back where it was, caret included.
+ */
+function useKeepTypingFocus() {
+  useEffect(() => {
+    let lastKey = 0;
+    const onKey = () => { lastKey = Date.now(); };
+    const onFocusOut = (e: FocusEvent) => {
+      const field = e.target;
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+      const { selectionStart, selectionEnd } = field;
+      setTimeout(() => {
+        const now = document.activeElement;
+        const stolen = now instanceof HTMLIFrameElement && now.closest("[data-preview-root]") && Date.now() - lastKey < 1000;
+        if (!stolen || !field.isConnected) return;
+        field.focus();
+        try { field.setSelectionRange(selectionStart, selectionEnd); } catch { /* some input types have no caret */ }
+      }, 0);
+    };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("focusout", onFocusOut, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("focusout", onFocusOut, true);
+    };
+  }, []);
 }
 
 /**

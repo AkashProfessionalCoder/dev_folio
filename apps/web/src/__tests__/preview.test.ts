@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toSandpack } from "@/components/Preview";
+import { fileChanges, sandboxKey, toSandpack } from "@/components/Preview";
 
 const base = {
   target: "react-vite",
@@ -43,5 +43,19 @@ describe("toSandpack", () => {
     const out = toSandpack({ ...base, target: "vue-vite" });
     expect(out.template).toBe("vue");
     expect(out.entry).toBe("/src/main.js");
+  });
+});
+
+describe("preview updates", () => {
+  it("only restarts the sandbox when the framework or dependencies change", () => {
+    const a = toSandpack({ target: "react-vite", files: { "src/content.json": "{}" }, dependencies: { react: "19", vite: "7" }, warnings: [] });
+    const b = toSandpack({ target: "react-vite", files: { "src/content.json": '{"x":1}' }, dependencies: { vite: "7", react: "19" }, warnings: [] });
+    const c = toSandpack({ target: "react-vite", files: {}, dependencies: { react: "19", "framer-motion": "12" }, warnings: [] });
+    expect(sandboxKey(a)).toBe(sandboxKey(b));
+    expect(sandboxKey(a)).not.toBe(sandboxKey(c));
+  });
+  it("sends only changed and removed files", () => {
+    expect(fileChanges({ "/a": "1", "/b": "2", "/c": "3" }, { "/a": "1", "/b": "22", "/d": "4" }))
+      .toEqual({ updated: { "/b": "22", "/d": "4" }, removed: ["/c"] });
   });
 });
