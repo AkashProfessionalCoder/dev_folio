@@ -1,0 +1,25 @@
+{
+  "slug": "education-list",
+  "name": "Education List",
+  "description": "Degrees and courses as tidy cards with dates, plus an optional row of certificates.",
+  "kind": "section",
+  "tags": ["education", "certificates"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "title", "type": "string", "label": "Heading", "default": "Education" },
+    { "name": "education", "type": "list", "label": "Education", "bind": "education",
+      "fields": [ { "name": "institution", "type": "string" }, { "name": "studyType", "type": "string" }, { "name": "area", "type": "string" },
+                  { "name": "startDate", "type": "string" }, { "name": "endDate", "type": "string" }, { "name": "url", "type": "url" } ] },
+    { "name": "certificates", "type": "list", "label": "Certificates", "bind": "certificates",
+      "fields": [ { "name": "name", "type": "string" }, { "name": "issuer", "type": "string" }, { "name": "date", "type": "string" }, { "name": "url", "type": "url" } ] }
+  ],
+  "preview_props": {
+    "education": [ { "institution": "University of London", "studyType": "BSc", "area": "Mathematics", "startDate": "2011", "endDate": "2014" } ],
+    "certificates": [ { "name": "Cloud Practitioner", "issuer": "AWS", "date": "2023" } ]
+  },
+  "implementations": {
+    "react": { "entry": "EducationList.jsx", "files": { "EducationList.jsx": "react/EducationList.jsx", "EducationList.css": "shared/EducationList.css" } },
+    "vue": { "entry": "EducationList.vue", "files": { "EducationList.vue": "vue/EducationList.vue", "EducationList.css": "shared/EducationList.css" } }
+  }
+}

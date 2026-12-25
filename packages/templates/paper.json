@@ -1,0 +1,86 @@
+{
+  "slug": "paper",
+  "name": "Paper",
+  "description": "Calm and editorial: light background, ink-dark type, gentle motion. Experience comes first, for people whose career tells the story.",
+  "sections": [
+    {
+      "id": "nav",
+      "component": "glass-nav",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "hero",
+      "component": "aurora-hero",
+      "version": "1.0.0",
+      "props": {
+        "ctaLabel": "Read my story",
+        "ctaHref": "#about"
+      },
+      "bindings": {}
+    },
+    {
+      "id": "about",
+      "component": "about-split",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "experience",
+      "component": "experience-timeline",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "projects",
+      "component": "project-grid",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "skills",
+      "component": "skills-marquee",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "contact",
+      "component": "contact-cta",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "footer",
+      "component": "footer-minimal",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    }
+  ],
+  "tokens": {
+    "colors": {
+      "bg": "#fbfaf7",
+      "surface": "#ffffff",
+      "text": "#1b1b1f",
+      "muted": "#5c5f6a",
+      "accent": "#2f5bea",
+      "accent-2": "#e0a526",
+      "border": "#e7e4dc"
+    },
+    "fonts": {
+      "heading": "'Fraunces', Georgia, serif",
+      "body": "'Inter', system-ui, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, monospace"
+    },
+    "radius": "10px",
+    "motion": "reduced",
+    "fonts_href": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap"
+  },
+  "version": "1.0.0"
+}

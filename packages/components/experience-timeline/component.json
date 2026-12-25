@@ -1,0 +1,27 @@
+{
+  "slug": "experience-timeline",
+  "name": "Experience Timeline",
+  "description": "Vertical timeline of roles. A glowing line draws itself as you scroll and each role slides in.",
+  "kind": "section",
+  "tags": ["experience", "timeline", "career", "animated"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "title", "type": "string", "label": "Heading", "default": "Experience" },
+    { "name": "work", "type": "list", "label": "Roles", "bind": "work",
+      "fields": [
+        { "name": "name", "type": "string", "label": "Company" }, { "name": "position", "type": "string" },
+        { "name": "startDate", "type": "string" }, { "name": "endDate", "type": "string" },
+        { "name": "summary", "type": "text" }, { "name": "highlights", "type": "stringList" }, { "name": "url", "type": "url" } ] }
+  ],
+  "preview_props": {
+    "work": [
+      { "name": "Analytical Engines Ltd", "position": "Lead Engineer", "startDate": "2023-01", "summary": "Led the team that shipped v2.", "highlights": ["Cut build times by 60%", "Mentored 6 engineers"] },
+      { "name": "Babbage & Co", "position": "Engineer", "startDate": "2020-03", "endDate": "2022-12", "summary": "Built the first difference engine UI." }
+    ]
+  },
+  "implementations": {
+    "react": { "entry": "ExperienceTimeline.jsx", "files": { "ExperienceTimeline.jsx": "react/ExperienceTimeline.jsx", "ExperienceTimeline.css": "shared/ExperienceTimeline.css", "dates.js": "shared/dates.js" } },
+    "vue": { "entry": "ExperienceTimeline.vue", "files": { "ExperienceTimeline.vue": "vue/ExperienceTimeline.vue", "ExperienceTimeline.css": "shared/ExperienceTimeline.css", "dates.js": "shared/dates.js" } }
+  }
+}

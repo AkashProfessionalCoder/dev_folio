@@ -1,0 +1,24 @@
+{
+  "slug": "skills-marquee",
+  "name": "Skills Marquee",
+  "description": "Rows of skills that glide in opposite directions and pause on hover. Falls back to a tidy grid when motion is off.",
+  "kind": "section",
+  "tags": ["skills", "marquee", "animated"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "title", "type": "string", "label": "Heading", "default": "Tools I work with" },
+    { "name": "skills", "type": "list", "label": "Skills", "bind": "skills",
+      "fields": [ { "name": "name", "type": "string" }, { "name": "keywords", "type": "stringList" } ] }
+  ],
+  "preview_props": {
+    "skills": [
+      { "name": "Frontend", "keywords": ["React", "TypeScript", "CSS", "Vite", "Next.js"] },
+      { "name": "Backend", "keywords": ["Python", "FastAPI", "PostgreSQL", "Redis"] }
+    ]
+  },
+  "implementations": {
+    "react": { "entry": "SkillsMarquee.jsx", "files": { "SkillsMarquee.jsx": "react/SkillsMarquee.jsx", "SkillsMarquee.css": "shared/SkillsMarquee.css" } },
+    "vue": { "entry": "SkillsMarquee.vue", "files": { "SkillsMarquee.vue": "vue/SkillsMarquee.vue", "SkillsMarquee.css": "shared/SkillsMarquee.css" } }
+  }
+}

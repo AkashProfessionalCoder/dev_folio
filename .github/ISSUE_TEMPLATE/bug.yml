@@ -1,0 +1,19 @@
+name: Bug report
+description: Something doesn't work the way it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open the editor\n2. ..."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Builder, Preview, Export or build, GitHub publishing, API, Components or templates, Other]

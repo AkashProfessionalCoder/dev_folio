@@ -1,0 +1,23 @@
+{
+  "slug": "about-split",
+  "name": "About Split",
+  "description": "Two-column about section: your story on one side, a photo with a soft glow and quick facts on the other.",
+  "kind": "section",
+  "tags": ["about", "bio", "photo"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "title", "type": "string", "label": "Heading", "default": "About me" },
+    { "name": "summary", "type": "text", "label": "Story", "bind": "basics.summary" },
+    { "name": "image", "type": "image", "label": "Photo", "bind": "basics.image" },
+    { "name": "name", "type": "string", "label": "Name", "bind": "basics.name" },
+    { "name": "facts", "type": "list", "label": "Quick facts",
+      "default": [ { "label": "Focus", "value": "Product engineering" }, { "label": "Open to", "value": "New projects" } ],
+      "fields": [ { "name": "label", "type": "string" }, { "name": "value", "type": "string" } ] }
+  ],
+  "preview_props": { "summary": "I like turning messy problems into calm, fast software.", "name": "Ada" },
+  "implementations": {
+    "react": { "entry": "AboutSplit.jsx", "files": { "AboutSplit.jsx": "react/AboutSplit.jsx", "AboutSplit.css": "shared/AboutSplit.css" } },
+    "vue": { "entry": "AboutSplit.vue", "files": { "AboutSplit.vue": "vue/AboutSplit.vue", "AboutSplit.css": "shared/AboutSplit.css" } }
+  }
+}

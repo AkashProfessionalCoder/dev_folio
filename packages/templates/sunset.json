@@ -1,0 +1,74 @@
+{
+  "slug": "sunset",
+  "name": "Sunset",
+  "description": "Warm and bold: coral and amber light, rounded shapes, a short page that gets to your work fast. Good for designers and freelancers.",
+  "sections": [
+    {
+      "id": "nav",
+      "component": "glass-nav",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "hero",
+      "component": "aurora-hero",
+      "version": "1.0.0",
+      "props": {
+        "ctaLabel": "Hire me",
+        "ctaHref": "#contact"
+      },
+      "bindings": {}
+    },
+    {
+      "id": "projects",
+      "component": "project-grid",
+      "version": "1.0.0",
+      "props": {
+        "title": "Recent work"
+      },
+      "bindings": {}
+    },
+    {
+      "id": "about",
+      "component": "about-split",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "contact",
+      "component": "contact-cta",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "footer",
+      "component": "footer-minimal",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    }
+  ],
+  "tokens": {
+    "colors": {
+      "bg": "#160d12",
+      "surface": "#21141b",
+      "text": "#fff4ee",
+      "muted": "#c9a9a6",
+      "accent": "#ff6b4a",
+      "accent-2": "#ffb547",
+      "border": "#3a2530"
+    },
+    "fonts": {
+      "heading": "'Space Grotesk', system-ui, sans-serif",
+      "body": "'Inter', system-ui, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, monospace"
+    },
+    "radius": "20px",
+    "motion": "full",
+    "fonts_href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap"
+  },
+  "version": "1.0.0"
+}

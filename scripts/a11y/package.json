@@ -1,0 +1,13 @@
+{
+  "name": "devfolio-a11y",
+  "private": true,
+  "type": "module",
+  "description": "Accessibility check (axe-core, WCAG 2.1 AA) for generated sites",
+  "scripts": {
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "axe-core": "^4.10.0",
+    "puppeteer": "^24.0.0"
+  }
+}

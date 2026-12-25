@@ -1,0 +1,91 @@
+name: v2 CI
+
+on:
+  push:
+    branches: [main, "v2/**"]
+    paths: ["apps/**", "packages/**", "scripts/**", "docker-compose.yml", ".dockerignore", ".github/workflows/v2-ci.yml"]
+  pull_request:
+    paths: ["apps/**", "packages/**", "scripts/**", "docker-compose.yml", ".dockerignore", ".github/workflows/v2-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: devfolio_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/devfolio_test
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: apps/api/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m devfolio_api.cli check-packages
+      - run: alembic upgrade head
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/devfolio_test
+      - run: python -m pytest
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  exports:
+    # The core promise: every official template builds for every target.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install -r apps/api/requirements.txt
+      - run: python apps/api/scripts/build_exports.py --out exports-out
+      # Every exported site must pass axe-core (WCAG 2.1 AA) at phone and desktop widths.
+      - run: npm ci --no-audit --no-fund
+        working-directory: scripts/a11y
+      - run: node scripts/a11y/check.mjs exports-out
+
+  images:
+    # The self-hosting images must build (docker compose --profile full up).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f apps/api/Dockerfile -t devfolio-api .
+      - run: docker build -f apps/web/Dockerfile -t devfolio-web .
+      - name: The web image serves the app and its nginx config is valid
+        run: |
+          docker run -d --name web -p 8080:8080 --add-host api:127.0.0.1 devfolio-web
+          for i in $(seq 1 20); do curl -fs http://localhost:8080/ >/dev/null && break; sleep 1; done
+          curl -fs http://localhost:8080/ | grep -q '<div id="root">'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/missing.js)" = 404
+

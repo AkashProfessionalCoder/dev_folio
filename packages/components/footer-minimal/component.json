@@ -1,0 +1,19 @@
+{
+  "slug": "footer-minimal",
+  "name": "Footer Minimal",
+  "description": "A quiet footer with your name, the year, a back-to-top link and an optional credit line.",
+  "kind": "block",
+  "tags": ["footer"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "name", "type": "string", "label": "Name", "bind": "basics.name", "default": "" },
+    { "name": "note", "type": "string", "label": "Note", "default": "" },
+    { "name": "showCredit", "type": "boolean", "label": "Show \"Built with Devfolio\"", "default": true }
+  ],
+  "preview_props": { "name": "Ada Lovelace" },
+  "implementations": {
+    "react": { "entry": "FooterMinimal.jsx", "files": { "FooterMinimal.jsx": "react/FooterMinimal.jsx", "FooterMinimal.css": "shared/FooterMinimal.css" } },
+    "vue": { "entry": "FooterMinimal.vue", "files": { "FooterMinimal.vue": "vue/FooterMinimal.vue", "FooterMinimal.css": "shared/FooterMinimal.css" } }
+  }
+}

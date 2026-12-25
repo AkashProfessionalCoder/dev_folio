@@ -1,0 +1,13 @@
+.dfsc { padding: clamp(3rem, 8vw, 5rem) 1.5rem; }
+.dfsc__grid {
+  max-width: 64rem; margin: 0 auto; display: grid; gap: 1px; list-style: none; padding: 0;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  border-radius: calc(var(--df-radius) + 4px); overflow: hidden; background: var(--df-color-border); border: 1px solid var(--df-color-border);
+}
+.dfsc__item { background: var(--df-color-surface); padding: 2rem 1.5rem; text-align: center; }
+.dfsc__value {
+  display: block; font-family: var(--df-font-heading); font-size: clamp(2.5rem, 6vw, 3.75rem); font-weight: 800; letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums; line-height: 1;
+  background: linear-gradient(135deg, var(--df-color-text), var(--df-color-accent)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.dfsc__label { display: block; margin-top: 0.6rem; color: var(--df-color-muted); font-size: 0.95rem; }

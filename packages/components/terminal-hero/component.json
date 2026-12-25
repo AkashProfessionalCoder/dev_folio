@@ -1,0 +1,27 @@
+{
+  "slug": "terminal-hero",
+  "name": "Terminal Hero",
+  "description": "A hero styled as a terminal session: commands type themselves out and answer with your name, role, story and links.",
+  "kind": "section",
+  "tags": ["hero", "terminal", "developer", "animated"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "name", "type": "string", "label": "Name", "bind": "basics.name", "default": "Your Name" },
+    { "name": "label", "type": "string", "label": "Headline", "bind": "basics.label" },
+    { "name": "summary", "type": "text", "label": "Intro", "bind": "basics.summary" },
+    { "name": "location", "type": "string", "label": "Location", "bind": "basics.location.city" },
+    { "name": "user", "type": "string", "label": "Prompt user name", "default": "guest" },
+    { "name": "links", "type": "list", "label": "Profiles", "bind": "basics.profiles",
+      "fields": [ { "name": "network", "type": "string" }, { "name": "url", "type": "url" } ] }
+  ],
+  "preview_props": {
+    "name": "Ada Lovelace", "label": "Engineer & technical writer", "location": "London",
+    "summary": "I build analytical engines and explain them so anyone can follow along.",
+    "links": [{ "network": "GitHub", "url": "https://github.com" }, { "network": "LinkedIn", "url": "https://linkedin.com" }]
+  },
+  "implementations": {
+    "react": { "entry": "TerminalHero.jsx", "files": { "TerminalHero.jsx": "react/TerminalHero.jsx", "TerminalHero.css": "shared/TerminalHero.css" } },
+    "vue": { "entry": "TerminalHero.vue", "files": { "TerminalHero.vue": "vue/TerminalHero.vue", "TerminalHero.css": "shared/TerminalHero.css" } }
+  }
+}

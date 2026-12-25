@@ -1,0 +1,31 @@
+{
+  "slug": "aurora-hero",
+  "name": "Aurora Hero",
+  "description": "Full-screen intro with a slow, living aurora gradient, staggered headline reveal and call-to-action buttons.",
+  "kind": "section",
+  "tags": ["hero", "animated", "gradient", "intro"],
+  "license": "MIT",
+  "version": "1.0.0",
+  "props": [
+    { "name": "name", "type": "string", "label": "Name", "bind": "basics.name", "default": "Your Name" },
+    { "name": "label", "type": "string", "label": "Headline", "bind": "basics.label", "default": "Software Engineer" },
+    { "name": "summary", "type": "text", "label": "Intro", "bind": "basics.summary" },
+    { "name": "image", "type": "image", "label": "Photo", "bind": "basics.image" },
+    { "name": "location", "type": "string", "label": "Location", "bind": "basics.location.city" },
+    { "name": "ctaLabel", "type": "string", "label": "Button text", "default": "See my work" },
+    { "name": "ctaHref", "type": "url", "label": "Button link", "default": "#projects" },
+    { "name": "links", "type": "list", "label": "Profiles", "bind": "basics.profiles",
+      "fields": [ { "name": "network", "type": "string" }, { "name": "url", "type": "url" } ] }
+  ],
+  "preview_props": {
+    "name": "Ada Lovelace",
+    "label": "Engineer and writer",
+    "summary": "I design analytical engines and explain them so anyone can follow along.",
+    "location": "London",
+    "links": [{ "network": "GitHub", "url": "https://github.com" }, { "network": "LinkedIn", "url": "https://linkedin.com" }]
+  },
+  "implementations": {
+    "react": { "entry": "AuroraHero.jsx", "files": { "AuroraHero.jsx": "react/AuroraHero.jsx", "AuroraHero.css": "shared/AuroraHero.css" } },
+    "vue": { "entry": "AuroraHero.vue", "files": { "AuroraHero.vue": "vue/AuroraHero.vue", "AuroraHero.css": "shared/AuroraHero.css" } }
+  }
+}

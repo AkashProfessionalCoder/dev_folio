@@ -1,0 +1,26 @@
+[project]
+name = "devfolio-api"
+version = "2.0.0"
+description = "Devfolio API: build portfolios from community components, own the code, publish to your own GitHub."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore:Using `httpx`"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# Templates of generated files read best with their long lines intact.
+"devfolio_api/services/codegen/*" = ["E501"]
+"tests/*" = ["E501", "S105", "S106"]
+"scripts/*" = ["S603", "S607"]

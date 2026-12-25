@@ -1,0 +1,83 @@
+{
+  "slug": "aurora",
+  "name": "Aurora",
+  "description": "Dark and alive: a drifting aurora hero, tilting project cards and a timeline that draws itself. The flagship template.",
+  "sections": [
+    {
+      "id": "nav",
+      "component": "glass-nav",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "hero",
+      "component": "aurora-hero",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "about",
+      "component": "about-split",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "projects",
+      "component": "project-grid",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "experience",
+      "component": "experience-timeline",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "skills",
+      "component": "skills-marquee",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "contact",
+      "component": "contact-cta",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    },
+    {
+      "id": "footer",
+      "component": "footer-minimal",
+      "version": "1.0.0",
+      "props": {},
+      "bindings": {}
+    }
+  ],
+  "tokens": {
+    "colors": {
+      "bg": "#07080c",
+      "surface": "#10131a",
+      "text": "#eef0f6",
+      "muted": "#9aa3b2",
+      "accent": "#7c5cff",
+      "accent-2": "#22d3ee",
+      "border": "#1e2430"
+    },
+    "fonts": {
+      "heading": "'Inter Tight', 'Inter', system-ui, sans-serif",
+      "body": "'Inter', system-ui, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, monospace"
+    },
+    "radius": "14px",
+    "motion": "full",
+    "fonts_href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400&display=swap"
+  },
+  "version": "1.0.0"
+}

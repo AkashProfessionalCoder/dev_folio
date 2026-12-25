@@ -9,7 +9,9 @@ import portfolioRoutes from "./routes/portfolio.routes.js";
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-app.use(cors());
+// Only the builder's own origin may call the API (CLIENT_URL, comma-separated for several).
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173").split(",").map((o) => o.trim());
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: "10mb" }));
 
 app.use("/api/auth", authRoutes);
@@ -29,7 +31,6 @@ export async function connectDB() {
     }
   );
   isConnected = true;
-  console.log("Connected to MongoDB",  process.env.MONGODB_URI);
   console.log("Connected to MongoDB");
 }
 
