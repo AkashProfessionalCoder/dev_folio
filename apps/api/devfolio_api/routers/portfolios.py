@@ -14,6 +14,7 @@ from ..schemas import (
     PortfolioOut,
     PortfolioPatch,
     PreviewOut,
+    PublishStatusOut,
     ReleaseIn,
     ReleaseOut,
     Target,
@@ -23,7 +24,7 @@ from ..services import assets as asset_service
 from ..services import catalog
 from ..services.codegen import CodegenError, generate, to_zip
 from ..services.github_publish import GitHubPublisher, PublishError
-from ..services.resolver import ResolveError, build_manifest
+from ..services.resolver import ResolveError, build_manifest, content_fingerprint
 
 router = APIRouter(prefix="/api/portfolios", tags=["portfolios"])
 
@@ -232,14 +233,37 @@ def list_releases(portfolio_id: uuid.UUID, user: CurrentUser, db: DB, limit: int
     return [_release_out(r) for r in rows]
 
 
+def _latest_release(db, p: Portfolio) -> Release | None:
+    return db.scalar(select(Release).where(Release.portfolio_id == p.id).order_by(Release.number.desc()).limit(1))
+
+
+def _nothing_changed(latest: Release, p: Portfolio) -> str:
+    again = " To push it to GitHub again, use Push again on that release." if p.deploy_target else ""
+    return f"Nothing has changed since v{latest.number}, so there's nothing new to publish.{again}"
+
+
+@router.get("/{portfolio_id}/publish-status", response_model=PublishStatusOut)
+def publish_status(portfolio_id: uuid.UUID, user: CurrentUser, db: DB):
+    """Whether the draft differs from the latest release, so the editor can say so before anyone presses Publish."""
+    p = _own(db, user, portfolio_id)
+    latest = _latest_release(db, p)
+    if latest is None:
+        return {"latest_release": None, "changed": True}
+    current = _manifest(db, user, p, p.target, release_number=latest.number)
+    return {"latest_release": latest.number, "changed": content_fingerprint(latest.manifest) != content_fingerprint(current)}
+
+
 @router.post("/{portfolio_id}/releases", response_model=ReleaseOut, status_code=201)
 def publish(portfolio_id: uuid.UUID, data: ReleaseIn, user: CurrentUser, db: DB):
     """Freeze the current draft into release vN, count component uses, and deploy if a repo is connected."""
     p = _own(db, user, portfolio_id)
     # Lock the portfolio row so two publishes can't take the same number.
     db.execute(select(Portfolio.id).where(Portfolio.id == p.id).with_for_update())
-    number = (db.scalar(select(func.max(Release.number)).where(Release.portfolio_id == p.id)) or 0) + 1
+    latest = _latest_release(db, p)
+    number = (latest.number if latest else 0) + 1
     manifest = _manifest(db, user, p, p.target, release_number=number)
+    if latest and content_fingerprint(latest.manifest) == content_fingerprint(manifest):
+        raise HTTPException(status.HTTP_409_CONFLICT, _nothing_changed(latest, p))
     project = _generate(manifest, p.target, db)  # fail before saving if it can't build
 
     release = Release(portfolio_id=p.id, number=number, notes=data.notes, target=p.target, manifest=manifest)
@@ -285,7 +309,10 @@ def rollback(portfolio_id: uuid.UUID, number: int, user: CurrentUser, db: DB):
     old = db.scalar(select(Release).where(Release.portfolio_id == p.id, Release.number == number))
     if old is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Release not found")
-    latest = db.scalar(select(func.max(Release.number)).where(Release.portfolio_id == p.id)) or 0
+    newest = _latest_release(db, p)
+    if newest.number == number or content_fingerprint(newest.manifest) == content_fingerprint(old.manifest):
+        raise HTTPException(status.HTTP_409_CONFLICT, f"v{newest.number} already has the same content as v{number}.")
+    latest = newest.number
     manifest = {**old.manifest, "release": {**old.manifest.get("release", {}), "number": latest + 1, "rolled_back_from": number}}
     release = Release(portfolio_id=p.id, number=latest + 1, notes=f"Rolled back to v{number}", target=old.target, manifest=manifest)
     db.add(release)

@@ -508,6 +508,11 @@ class PortfolioOut(BaseModel):
     updated_at: datetime | None
 
 
+class PublishStatusOut(BaseModel):
+    latest_release: int | None
+    changed: bool = Field(description="False when publishing now would produce the same site as the latest release")
+
+
 class ReleaseIn(BaseModel):
     notes: str = Field(default="", max_length=5000)
     deploy: bool = True

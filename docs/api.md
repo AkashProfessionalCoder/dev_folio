@@ -70,9 +70,10 @@ curl -s "$API/api/leaderboard/components?period=week"
 | portfolios | `GET` | `/api/portfolios/{portfolio_id}/preview` | The generated project for the current draft, used by the in-browser preview. |
 | portfolios | `GET` | `/api/portfolios/{portfolio_id}/export` | Export Draft |
 | portfolios | `GET` | `/api/portfolios/{portfolio_id}/releases` | List Releases |
-| portfolios | `POST` | `/api/portfolios/{portfolio_id}/releases` | Freeze the current draft into release vN, count component uses, and deploy if a repo is connected. |
+| portfolios | `POST` | `/api/portfolios/{portfolio_id}/releases` | Freeze the current draft into release vN, count component uses, and deploy if a repo is connected. `409` when nothing changed since the latest release. |
+| portfolios | `GET` | `/api/portfolios/{portfolio_id}/publish-status` | `{latest_release, changed}`: whether the draft would build a different site than the latest release. |
 | portfolios | `GET` | `/api/portfolios/{portfolio_id}/releases/{number}/export` | Download any past release. Another target can be chosen: same content, other framework. |
-| portfolios | `POST` | `/api/portfolios/{portfolio_id}/releases/{number}/rollback` | Publish an older release's exact content again as a new release (pushed if a repository is connected). The draft isn't touched. |
+| portfolios | `POST` | `/api/portfolios/{portfolio_id}/releases/{number}/rollback` | Publish an older release's exact content again as a new release (pushed if a repository is connected). The draft isn't touched. `409` if the latest release already has that content. |
 | portfolios | `POST` | `/api/portfolios/{portfolio_id}/releases/{number}/deploy` | Push an older release again: this is how you roll back. |
 | portfolios | `PUT` | `/api/portfolios/{portfolio_id}/deploy-target` | Set Deploy Target |
 | portfolios | `DELETE` | `/api/portfolios/{portfolio_id}/deploy-target` | Remove Deploy Target |

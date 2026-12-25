@@ -126,7 +126,8 @@ export default function Editor() {
             <DesignPanel portfolio={p} template={template.data} overrides={overrides} onChange={setOverrides}
               onTemplateChange={() => { qc.invalidateQueries({ queryKey: ["portfolio", id] }); setPreviewVersion((v) => v + 1); }} />
           )}
-          {panel === "publish" && <PublishPanel portfolio={p} overrides={overrides ?? {}} onOverridesChange={setOverrides} />}
+          {panel === "publish" && <PublishPanel portfolio={p} overrides={overrides ?? {}} onOverridesChange={setOverrides}
+            revision={previewVersion} saving={saveState === "saving" || debouncedOverrides !== overrides || debouncedResume !== resume} />}
         </div>
       </aside>
       <section className="editor__main" aria-label="Live preview">

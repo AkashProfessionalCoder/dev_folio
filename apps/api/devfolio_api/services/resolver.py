@@ -276,3 +276,16 @@ def build_manifest(
         "sections": [{**s, "props": strip_unsafe(drop_dead_anchors(s["props"], {x["id"] for x in sections_out}))}
                      for s in sections_out],
     }
+
+
+# Parts of a manifest that change on every build without changing the site.
+_VOLATILE = ("generated_at", "release")
+
+
+def content_fingerprint(manifest: dict) -> str:
+    """A hash of what the published site contains: two manifests with the same fingerprint build the same site."""
+    import hashlib
+    import json
+
+    stable = {k: v for k, v in manifest.items() if k not in _VOLATILE}
+    return hashlib.sha256(json.dumps(stable, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()

@@ -74,3 +74,33 @@ def test_rollback_publishes_old_content_as_a_new_release(client, user):
     # The draft still has the newer edit.
     assert "Countess Ada" in json.dumps(content(client, p["id"]))
     assert client.post(f"/api/portfolios/{p['id']}/releases/99/rollback").status_code == 404
+
+
+def test_publishing_with_no_changes_is_refused(client, user):
+    """Reported by pavi: publishing again without changing anything created empty releases."""
+    p = make_portfolio(client)
+    status = client.get(f"/api/portfolios/{p['id']}/publish-status").json()
+    assert status == {"latest_release": None, "changed": True}
+    assert client.post(f"/api/portfolios/{p['id']}/releases", json={"notes": "first"}).status_code == 201
+    assert client.get(f"/api/portfolios/{p['id']}/publish-status").json() == {"latest_release": 1, "changed": False}
+
+    again = client.post(f"/api/portfolios/{p['id']}/releases", json={"notes": "same"})
+    assert again.status_code == 409 and "Nothing has changed since v1" in again.json()["detail"]
+    assert len(client.get(f"/api/portfolios/{p['id']}/releases").json()) == 1
+
+    # Any real change (profile text, section edits, framework) makes the next publish go through.
+    client.patch(f"/api/portfolios/{p['id']}", json={"overrides": {"props": {"hero": {"name": "Countess Ada"}}}})
+    assert client.get(f"/api/portfolios/{p['id']}/publish-status").json()["changed"] is True
+    assert client.post(f"/api/portfolios/{p['id']}/releases", json={"notes": "edit"}).status_code == 201
+    client.patch(f"/api/portfolios/{p['id']}", json={"target": "vue-vite"})
+    assert client.post(f"/api/portfolios/{p['id']}/releases", json={"notes": "vue"}).status_code == 201
+
+
+def test_rolling_back_to_identical_content_is_refused(client, user):
+    p = make_portfolio(client)
+    client.post(f"/api/portfolios/{p['id']}/releases", json={"notes": "first"})
+    assert client.post(f"/api/portfolios/{p['id']}/releases/1/rollback").status_code == 409
+    client.patch(f"/api/portfolios/{p['id']}", json={"overrides": {"props": {"hero": {"name": "Countess Ada"}}}})
+    client.post(f"/api/portfolios/{p['id']}/releases", json={"notes": "second"})
+    assert client.post(f"/api/portfolios/{p['id']}/releases/1/rollback").status_code == 201
+    assert client.post(f"/api/portfolios/{p['id']}/releases/1/rollback").status_code == 409  # v3 already equals v1

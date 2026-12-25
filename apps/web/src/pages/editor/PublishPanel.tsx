@@ -2,16 +2,30 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Badge, Button, ErrorNote, Field, Input, Select } from "@/components/ui";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { Overrides, Portfolio, Target } from "@/lib/types";
 import { TARGETS } from "../Dashboard";
 
-export function PublishPanel({ portfolio }: { portfolio: Portfolio; overrides: Overrides; onOverridesChange: (o: Overrides) => void }) {
+export function PublishPanel({ portfolio, revision = 0, saving = false }: {
+  portfolio: Portfolio;
+  overrides: Overrides;
+  onOverridesChange: (o: Overrides) => void;
+  /** Goes up after every saved edit, so the "anything to publish?" check runs again. */
+  revision?: number;
+  /** An edit is still being saved; publishing now would miss it. */
+  saving?: boolean;
+}) {
   const qc = useQueryClient();
   const releases = useQuery({ queryKey: ["releases", portfolio.id], queryFn: () => api.releases(portfolio.id) });
+  const status = useQuery({
+    queryKey: ["publish-status", portfolio.id, revision, portfolio.target, portfolio.template_version],
+    queryFn: () => api.publishStatus(portfolio.id),
+  });
+  const unchanged = status.data?.changed === false;
   const [notes, setNotes] = useState("");
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["releases", portfolio.id] });
+    qc.invalidateQueries({ queryKey: ["publish-status", portfolio.id] });
     qc.invalidateQueries({ queryKey: ["portfolio", portfolio.id] });
   };
   const publish = useMutation({ mutationFn: () => api.publish(portfolio.id, notes), onSuccess: () => { setNotes(""); refresh(); } });
@@ -33,13 +47,25 @@ export function PublishPanel({ portfolio }: { portfolio: Portfolio; overrides: O
       <ErrorNote error={setTarget.error} />
 
       <section className="card card--pad stack stack--sm" aria-labelledby="pub-h">
-        <h2 id="pub-h" style={{ fontSize: "1rem", margin: 0 }}>Publish v{(portfolio.latest_release ?? 0) + 1}</h2>
+        <h2 id="pub-h" style={{ fontSize: "1rem", margin: 0 }}>
+          {unchanged && !saving ? `v${status.data?.latest_release} is up to date` : `Publish v${(portfolio.latest_release ?? 0) + 1}`}
+        </h2>
         <p className="faint" style={{ margin: 0, fontSize: "0.85rem" }}>
           {dt ? `Commits to ${dt.repo_owner}/${dt.repo_name} (${dt.branch}); GitHub Pages then deploys it.` : "Saves a release you can download. Connect GitHub below to deploy automatically."}
         </p>
-        <Input aria-label="Release notes" placeholder="What changed? (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
-        <Button variant="primary" onClick={() => publish.mutate()} loading={publish.isPending}>Publish</Button>
-        <ErrorNote error={publish.error} />
+        {unchanged && !saving ? (
+          <p className="alert" role="status" style={{ margin: 0, fontSize: "0.88rem" }}>
+            Nothing has changed since v{status.data?.latest_release}. Edit your profile, sections or design to publish a new version.
+            {dt ? " To push the same version to GitHub again, use Push again under Releases." : ""}
+          </p>
+        ) : (
+          <Input aria-label="Release notes" placeholder="What changed? (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        )}
+        <Button variant="primary" onClick={() => publish.mutate()} loading={publish.isPending}
+          disabled={saving || unchanged || status.isLoading}>
+          {saving ? "Saving your edits…" : "Publish"}
+        </Button>
+        {!(unchanged && publish.error instanceof ApiError && publish.error.status === 409) && <ErrorNote error={publish.error} />}
         {publish.data?.deploy_status === "failed" && <div className="alert alert--error">Saved as v{publish.data.number}, but the push failed: {publish.data.deploy_error}</div>}
         {publish.data?.deploy_status === "pushed" && <div className="alert alert--ok">v{publish.data.number} is on GitHub. The site updates in a minute or two.</div>}
       </section>
